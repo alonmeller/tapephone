@@ -44,6 +44,9 @@ public final class Store {
     public boolean sounds() { return p.getBoolean("sounds", true); } public float volume() { return p.getFloat("volume", .6f); } public boolean motor() { return p.getBoolean("motor", false); } public boolean haptic() { return p.getBoolean("haptic", true); }
     /** 0: jump 15 seconds only in podcast and book apps, 1: always, 2: never. */
     public int jump() { return p.getInt("jump", 0); } public int scene() { return p.getInt("scene", 0); } public boolean awake() { return p.getBoolean("awake", true); }
+    /** Every app that ever played something here, so that it can be switched off later. */
+    public Set<String> seen() { return new HashSet<>(p.getStringSet("seen", new HashSet<>())); }
+    void seen(List<android.media.session.MediaController> l) { Set<String> s = seen(); boolean n = false; for (android.media.session.MediaController m : l) n |= s.add(m.getPackageName()); if (n) p.edit().putStringSet("seen", s).apply(); }
     public Set<String> muted() { return new HashSet<>(p.getStringSet("muted", new HashSet<>())); }
     public List<String> shortcuts() { String s = p.getString("shortcuts", null); return s == null || s.isEmpty() ? null : new ArrayList<>(Arrays.asList(s.split(","))); }
 

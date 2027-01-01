@@ -64,6 +64,7 @@ public final class MediaHub {
 
     private void sessions(List<MediaController> list) {
         if (list == null) list = Collections.emptyList(); Map<MediaSession.Token, Watch> old = new HashMap<>(watches); watches.clear(); Set<String> muted = store.muted();
+        store.seen(list);
         for (MediaController m : list) { if (muted.contains(m.getPackageName()) || m.getPackageName().equals(c.getPackageName())) continue; Watch w = old.remove(m.getSessionToken()); watches.put(m.getSessionToken(), w != null ? w : new Watch(m)); } for (Watch w : old.values()) w.off();
         if (cur != null && !watches.containsKey(cur.getSessionToken())) cur = null; pick(); soon();
     }

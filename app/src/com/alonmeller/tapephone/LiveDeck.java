@@ -120,7 +120,7 @@ final class LiveDeck implements MediaHub.Listener {
     }
     private void act(int f, Track t, Sounds s) {
         switch (f) {
-            case PREV: case NEXT: s.play(s.up); windTill = SystemClock.uptimeMillis() + 520; windBack = f == PREV; s.play(s.wind); hub.skip(f == NEXT); break; case PLAY: case PAUSE: if (t.playing()) s.play(s.up); hub.toggle(); break; case STRIP: s.play(s.drawer); s.light(); drawerOn = !drawerOn; lcdAt = 0; break; case FULL: s.play(s.up); s.light(); host.fullKey(); break; case TAPE: if (!MediaHub.allowed(c)) { host.fullKey(); break; } s.play(s.paper); s.light(); cardOn = true; openCard(-1); break; default: if (f >= APP && f < APP + 4 && f - APP < p.apps.size()) { s.light(); host.openApp(p.apps.get(f - APP)); }
+            case PREV: case NEXT: s.play(s.up); windTill = SystemClock.uptimeMillis() + 520; windBack = f == PREV; s.play(s.wind); hub.skip(f == NEXT); break; case PLAY: case PAUSE: if (t.playing()) s.play(s.up); hub.toggle(); if (!t.alive) ui.postDelayed(() -> { Track n = hub.track(); if (!live || n.alive) return; String k = n.pkg; if (!Apps.has(c, k)) { List<String> a = Apps.shortcuts(c); k = a.isEmpty() ? null : a.get(0); } if (k != null) host.openApp(k); }, 2000); break; case STRIP: s.play(s.drawer); s.light(); drawerOn = !drawerOn; lcdAt = 0; break; case FULL: s.play(s.up); s.light(); host.fullKey(); break; case TAPE: if (!MediaHub.allowed(c)) { host.fullKey(); break; } s.play(s.paper); s.light(); cardOn = true; openCard(-1); break; default: if (f >= APP && f < APP + 4 && f - APP < p.apps.size()) { s.light(); host.openApp(p.apps.get(f - APP)); }
         }
     }
     private void cardUp(float x, float y, Sounds s) {
