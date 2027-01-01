@@ -1,0 +1,3 @@
+import android.graphics.*; import com.alonmeller.tapephone.draw.*;
+public class P7 { public static void main(String[] a) throws Exception { Sk.start("skia_server.py"); Fonts.loader=n->Typeface.file("../app/assets/fonts/"+n+".ttf"); int w=1680,h=(int)(w*TapeArt.H/TapeArt.W);
+  for(int i:new int[]{0,1,2,7,13,16,19,22}){ Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888); TapeArt.Label l=new TapeArt.Label(); l.title=i%2==0?"סיפורי פוגי":"לילה על החוף"; l.artist=i%2==0?"כוורת":"הגלים"; l.seed=i; TapeArt.draw(new Canvas(b),new RectF(0,0,w,h),Tapes.ALL[i],l,.28f,true); b.save("out/tape_"+i+".png"); } Sk.stop(); } }

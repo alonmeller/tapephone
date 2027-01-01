@@ -126,7 +126,7 @@ public final class DeckArt {
     }
 
     // ---- keys ---------------------------------------------------------------
-    public static final int I_PREV = 0, I_PLAY = 1, I_PAUSE = 2, I_NEXT = 3, I_BACK15 = 4, I_FWD15 = 5;
+    public static final int I_PREV = 0, I_PLAY = 1, I_PAUSE = 2, I_NEXT = 3, I_BACK15 = 4, I_FWD15 = 5, I_EJECT = 6;
     /** One key inside r. press: 0 is up, 1 is fully down. */
     public static void key(Canvas c, RectF r, Decks.Style s, int i, int icon, float press, float d) {
         int col = s.key[i], ic = s.icon[i]; float lip = Math.min(5.2f * d, r.height() * .13f), dn = press * (lip * .72f), q; RectF cell = r;
@@ -142,12 +142,13 @@ public final class DeckArt {
         icon(c, icon, x, y, z, Ink.fill(ic), d); c.restore();
     }
     private static void tri(Path p, float x, float y, float w, float h, int dir) { p.moveTo(x - dir * w / 2, y - h / 2); p.lineTo(x + dir * w / 2, y); p.lineTo(x - dir * w / 2, y + h / 2); p.close(); }
-    private static void icon(Canvas c, int i, float x, float y, float z, Paint p, float d) {
+    static void icon(Canvas c, int i, float x, float y, float z, Paint p, float d) {
         Path q = new Path(); switch (i) {
             case I_PLAY: tri(q, x + z * .06f, y, z * .92f, z * 1.06f, 1); break;
             case I_PAUSE: q.addRoundRect(new RectF(x - z * .42f, y - z * .5f, x - z * .12f, y + z * .5f), z * .06f, z * .06f, Path.Direction.CW); q.addRoundRect(new RectF(x + z * .12f, y - z * .5f, x + z * .42f, y + z * .5f), z * .06f, z * .06f, Path.Direction.CW); break;
             case I_PREV: tri(q, x - z * .06f, y, z * .56f, z * .86f, -1); tri(q, x + z * .46f, y, z * .56f, z * .86f, -1); q.addRect(x - z * .56f, y - z * .43f, x - z * .40f, y + z * .43f, Path.Direction.CW); break;
             case I_NEXT: tri(q, x - z * .46f, y, z * .56f, z * .86f, 1); tri(q, x + z * .06f, y, z * .56f, z * .86f, 1); q.addRect(x + z * .40f, y - z * .43f, x + z * .56f, y + z * .43f, Path.Direction.CW); break;
+            case I_EJECT: q.moveTo(x, y - z * .50f); q.lineTo(x + z * .52f, y + z * .12f); q.lineTo(x - z * .52f, y + z * .12f); q.close(); q.addRect(x - z * .52f, y + z * .27f, x + z * .52f, y + z * .45f, Path.Direction.CW); break;
             default: { boolean b = i == I_BACK15; float r = z * .62f; Paint s = new Paint(p); s.setStyle(Paint.Style.STROKE); s.setStrokeWidth(z * .13f); s.setStrokeCap(Paint.Cap.ROUND); c.drawArc(new RectF(x - r, y - r, x + r, y + r), b ? -62 : -118, b ? 300 : -300, false, s); tri(q, x + (b ? -z * .10f : z * .10f), y - r, z * .36f, z * .44f, b ? -1 : 1); Paint tt = Ink.text(Fonts.print(0), z * .62f, p.getColor()); Ink.draw(c, "15", x, y + z * .23f, tt, Paint.Align.CENTER); }
         } c.drawPath(q, p);
     }

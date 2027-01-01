@@ -4,7 +4,8 @@
   python3 tools/build.py [app folder] [output.apk]
 
 With ANDROID_HOME set it uses the official SDK. The signing key is read from signing/ (kept out of the repository);
-without one, a throwaway test key is made.
+without one, a throwaway test key is made. With TAPE_CATALOG set to an address, the app asks that address instead of
+the real catalogue; the tests use it with test/catalog/server.py. Never set it for a build that somebody will use.
 """
 import glob, os, shutil, struct, subprocess, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,9 +33,13 @@ def align(src, dst):
         o = f.tell(); f.write(cd); f.write(struct.pack("<IHHHHIIH", 0x06054b50, 0, 0, n, n, len(cd), o, 0))
 def main():
     for d in ("gen", "classes", "dex"): shutil.rmtree(f"{B}/{d}", ignore_errors=True); os.makedirs(f"{B}/{d}")
-    run(AAPT + ["compile", "--dir", f"{APP}/res", "-o", f"{B}/res.zip"]); c = AAPT + ["link", "-I", JAR, "--manifest", f"{APP}/AndroidManifest.xml", "-o", f"{B}/base.apk", "--java", f"{B}/gen", "--min-sdk-version", MIN, "--target-sdk-version", TARGET, "--auto-add-overlay", "-0", "wav", "-0", "ttf", "-0", "webp"]
+    man, java = f"{APP}/AndroidManifest.xml", f"{APP}/src"; other = os.environ.get("TAPE_CATALOG")
+    if other and os.path.basename(APP) == "app":
+        shutil.rmtree(f"{B}/src", ignore_errors=True); shutil.copytree(java, f"{B}/src"); java = f"{B}/src"; f = glob.glob(f"{java}/**/Catalog.java", recursive=True)[0]; t = open(f, encoding="utf-8").read(); assert t.count('"https://itunes.apple.com/"') == 1; open(f, "w", encoding="utf-8").write(t.replace('"https://itunes.apple.com/"', f'"{other}"'))
+        t = open(man, encoding="utf-8").read(); man = f"{B}/AndroidManifest.xml"; open(man, "w", encoding="utf-8").write(t.replace("<application ", '<application android:usesCleartextTraffic="true" ', 1)); print("TEST BUILD: the catalogue is", other)
+    run(AAPT + ["compile", "--dir", f"{APP}/res", "-o", f"{B}/res.zip"]); c = AAPT + ["link", "-I", JAR, "--manifest", man, "-o", f"{B}/base.apk", "--java", f"{B}/gen", "--min-sdk-version", MIN, "--target-sdk-version", TARGET, "--auto-add-overlay", "-0", "wav", "-0", "ttf", "-0", "webp"]
     if os.path.isdir(f"{APP}/assets"): c += ["-A", f"{APP}/assets"]
-    run(c + [f"{B}/res.zip"]); src = glob.glob(f"{APP}/src/**/*.java", recursive=True) + glob.glob(f"{B}/gen/**/*.java", recursive=True)
+    run(c + [f"{B}/res.zip"]); src = glob.glob(f"{java}/**/*.java", recursive=True) + glob.glob(f"{B}/gen/**/*.java", recursive=True)
     run(["javac", "-nowarn", "-Xlint:-options", "-encoding", "UTF-8", "-source", "8", "-target", "8", "-bootclasspath", f"{ROOT}/tools/stubs:{JAR}", "-d", f"{B}/classes"] + src)
     cls = glob.glob(f"{B}/classes/**/*.class", recursive=True); run([sys.executable, f"{ROOT}/tools/strip_params.py"] + cls); run(D8 + ["--release", "--min-api", MIN, "--lib", JAR, "--output", f"{B}/dex"] + cls); shutil.copy(f"{B}/base.apk", f"{B}/raw.apk")
     with zipfile.ZipFile(f"{B}/raw.apk", "a", zipfile.ZIP_DEFLATED) as z:

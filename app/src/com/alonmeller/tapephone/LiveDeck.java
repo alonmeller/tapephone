@@ -114,7 +114,7 @@ final class LiveDeck implements MediaHub.Listener {
             case MotionEvent.ACTION_MOVE: if (down == SEEK) scrub(x); else if (down == CARD && cardRow >= 0 && cl != null && !hit(cl.rows.get(cardRow), x - p.L.card.left, y - p.L.card.top, 4 * d)) { cardRow = -1; host.redraw(); } return true;
             case MotionEvent.ACTION_CANCEL: down = -1; scrub = -1; cardRow = -1; host.redraw(); return true;
             case MotionEvent.ACTION_UP: {
-                int f = down; down = -1; if (f == SEEK) { if (scrub >= 0) hub.seek(scrub); scrub = -1; lcdAt = 0; s.light(); } else if (f == CARD) cardUp(x - p.L.card.left, y - p.L.card.top, s); else if (f >= 0 && f == find(x, y)) act(f, t, s); else if (f >= 0 && f < 4) s.play(s.up); host.redraw(); return true; }
+                int f = down; down = -1; if (f == SEEK) { if (scrub >= 0) hub.seek(scrub); scrub = -1; lcdAt = 0; s.tick(); } else if (f == CARD) cardUp(x - p.L.card.left, y - p.L.card.top, s); else if (f >= 0 && f == find(x, y)) act(f, t, s); else if (f >= 0 && f < 4) s.play(s.up); host.redraw(); return true; }
             default: return true;
         }
     }
@@ -122,11 +122,11 @@ final class LiveDeck implements MediaHub.Listener {
     boolean loose() { return !cardOn && (down == -2 || down == TAPE); }
     private void act(int f, Track t, Sounds s) {
         switch (f) {
-            case PREV: case NEXT: s.play(s.up); windTill = SystemClock.uptimeMillis() + 520; windBack = f == PREV; s.play(s.wind); hub.skip(f == NEXT); break; case PLAY: case PAUSE: if (t.playing()) s.play(s.up); hub.toggle(); if (!t.alive) ui.postDelayed(() -> { Track n = hub.track(); if (!live || n.alive) return; String k = n.pkg; if (!Apps.has(c, k)) { List<String> a = Apps.shortcuts(c); k = a.isEmpty() ? null : a.get(0); } if (k != null) host.openApp(k); }, 2000); break; case STRIP: s.play(s.drawer); s.light(); drawerOn = !drawerOn; lcdAt = 0; break; case FULL: s.play(s.up); s.light(); host.fullKey(); break; case TAPE: if (!MediaHub.allowed(c)) { host.fullKey(); break; } s.play(s.paper); s.light(); cardOn = true; openCard(-1); break; default: if (f >= APP && f < APP + 4 && f - APP < p.apps.size()) { s.light(); host.openApp(p.apps.get(f - APP)); }
+            case PREV: case NEXT: s.play(s.up); windTill = SystemClock.uptimeMillis() + 520; windBack = f == PREV; s.play(s.wind); hub.skip(f == NEXT); break; case PLAY: case PAUSE: if (t.playing()) s.play(s.up); hub.toggle(); if (!t.alive) ui.postDelayed(() -> { Track n = hub.track(); if (!live || n.alive) return; String k = n.pkg; if (!Apps.has(c, k)) { List<String> a = Apps.shortcuts(c); k = a.isEmpty() ? null : a.get(0); } if (k != null) host.openApp(k); }, 2000); break; case STRIP: s.play(s.drawer); s.tick(); drawerOn = !drawerOn; lcdAt = 0; break; case FULL: s.play(s.up); s.tick(); host.fullKey(); break; case TAPE: if (!MediaHub.allowed(c)) { host.fullKey(); break; } s.play(s.paper); s.tick(); cardOn = true; openCard(-1); break; default: if (f >= APP && f < APP + 4 && f - APP < p.apps.size()) { s.tick(); host.openApp(p.apps.get(f - APP)); }
         }
     }
     private void cardUp(float x, float y, Sounds s) {
-        int r = cardRow; cardRow = -1; if (cl == null || ci == null) { cardOn = false; return; } if (hit(cl.close, x, y, 5 * d)) { closeCard(); return; } if (cl.pages > 1 && hit(cl.up, x, y, 4 * d) && ci.page > 0) { s.light(); openCard(ci.page - 1); return; } if (cl.pages > 1 && hit(cl.down, x, y, 4 * d) && ci.page < cl.pages - 1) { s.light(); openCard(ci.page + 1); return; }
+        int r = cardRow; cardRow = -1; if (cl == null || ci == null) { cardOn = false; return; } if (hit(cl.close, x, y, 5 * d)) { closeCard(); return; } if (cl.pages > 1 && hit(cl.up, x, y, 4 * d) && ci.page > 0) { s.tick(); openCard(ci.page - 1); return; } if (cl.pages > 1 && hit(cl.down, x, y, 4 * d) && ci.page < cl.pages - 1) { s.tick(); openCard(ci.page + 1); return; }
         if (r >= 0 && hit(cl.rows.get(r), x, y, 4 * d)) { int n = ci.page * cl.perPage + r; if (n < ci.items.size() && ci.items.get(n).id != -1) { s.play(s.down); s.tick(); hub.playItem(ci.items.get(n).id); } }
     }
     boolean closeCard() { if (!cardOn) return false; Sounds s = Sounds.get(c); s.play(s.paper); cardOn = false; host.redraw(); return true; }

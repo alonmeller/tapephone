@@ -1,0 +1,3 @@
+import android.graphics.*; import com.alonmeller.tapephone.draw.*;
+public class P8 { public static void main(String[] a) throws Exception { Sk.start("skia_server.py"); Fonts.loader=n->Typeface.file("../app/assets/fonts/"+n+".ttf"); int w=1080,h=2400; WalkArt.Plan L=new WalkArt.Plan(w,h); Bitmap b=Bitmap.createBitmap(w,900,Bitmap.Config.ARGB_8888); Canvas c=new Canvas(b); c.drawColor(0xFFB9B3A9); String[] s={"נתתי לה חיי","המגפיים של ברוך","Bohemian Rhapsody","Paper Planes Over the Long Way Down to Haifa","יו יה"}; int[] k={0xFFB3261E,0xFF17181A,0xFF1F4C8F,0xFF1D6B46,0xFFB3261E};
+  for(int i=0;i<5;i++){ Bitmap d=WalkArt.dymo(L,s[i],k[i]); c.drawBitmap(d,(w-d.getWidth())/2f,20+i*172,null);} b.save("out/dymo.png"); Sk.stop(); } }

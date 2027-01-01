@@ -27,3 +27,9 @@ b=np.zeros(int(SR*.26)); s=bp(noise(.17),1400,5200)*np.sin(np.linspace(0,np.pi,i
 n=int(SR*.30); x=np.arange(n)/SR; m=np.interp(x,[0,.03,.09,.15,.22,.30],[0,.9,.35,.75,.25,0])*(1+.35*np.repeat(rng.standard_normal(n//220+1),220)[:n]); s=hp(noise(.30)[:n],1700)*m; s=lp(s,9500); save('paper',s,.42)
 # fast winding
 n=int(SR*.62); x=np.arange(n)/SR; f=np.interp(x,[0,.10,.48,.62],[95,235,250,120]); ph=2*np.pi*np.cumsum(f)/SR; mot=(np.sin(ph)+.5*np.sin(2*ph+.4)+.32*np.sin(3*ph)+.2*np.sin(5.02*ph)); hiss=bp(noise(.62)[:n],1500,6000)*(1+.6*np.sin(2*np.pi*31*x)); s=mot*.16+hiss/np.abs(hiss).max()*.22; s*=np.interp(x,[0,.05,.50,.62],[0,1,.9,0]); save('wind',s,.40)
+# the old player's lid springs open: latch, spring, soft stop
+b=np.zeros(int(SR*.40)); put(b,hit(.05,390,.009,2400,7800,.0022,.5,.9),0); put(b,hit(.08,210,.018,900,3400,.005,.9,.5),.012); x=t(.20); sp=np.sin(2*np.pi*np.cumsum(620+260*np.exp(-x/.05))/SR)*np.exp(-x/.055)*(1+.5*np.sin(2*np.pi*46*x)); put(b,sp,.016,.13); s=bp(noise(.20),700,3000)*np.hanning(int(SR*.20)); put(b,s/np.abs(s).max(),.03,.10); put(b,hit(.11,128,.026,420,1700,.008,.55,.28),.25); save('lid_open',b,.72)
+# and is pressed shut: two edges meeting, then the latch
+b=np.zeros(int(SR*.32)); put(b,hit(.10,150,.020,700,2900,.006,.8,.55),0); put(b,hit(.17,92,.040,380,1600,.009,1.0,.55),.018); put(b,hit(.06,470,.010,2100,7200,.0026,.55,.95),.052); r=np.sin(2*np.pi*1420*t(.10))*np.exp(-t(.10)/.022)*.08; put(b,r,.054); save('lid_shut',b,.9)
+# a record sleeve drawn out between its neighbours
+n=int(SR*.34); x=np.arange(n)/SR; m=np.interp(x,[0,.04,.16,.26,.34],[0,.55,1,.5,0])*(1+.25*np.repeat(rng.standard_normal(n//340+1),340)[:n]); s=bp(noise(.34)[:n],900,6500)*m; put2=np.zeros(n); put2[:]=s/np.abs(s).max()*.5; k=hit(.05,240,.012,900,3000,.004,.6,.3); put2[int(.27*SR):int(.27*SR)+len(k)]+=k[:max(0,n-int(.27*SR))]*.5; save('sleeve',put2,.42)

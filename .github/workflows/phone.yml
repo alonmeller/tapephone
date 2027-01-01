@@ -31,7 +31,7 @@ jobs:
           printf 'hw.lcd.width=%s\nhw.lcd.height=%s\nhw.lcd.density=%s\nskin.name=%s\nskin.path=%s\n' "${S%x*}" "${S#*x}" "${{ matrix.dpi }}" "$S" "$S" >> $C; cat $C
       - name: Build
         run: |
-          mkdir -p build && python3 tools/build.py app tapephone.apk && python3 tools/build.py test/fake fake.apk
+          mkdir -p build && TAPE_CATALOG=http://127.0.0.1:8099/ python3 tools/build.py app tapephone.apk && python3 tools/build.py test/fake fake.apk
       - name: Start the phone
         run: |
           ls $ANDROID_AVD_HOME

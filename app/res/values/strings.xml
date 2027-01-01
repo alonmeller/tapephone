@@ -8,6 +8,7 @@
   <string name="empty_sub">מה שיתנגן יופיע כאן</string>
   <string name="card_empty">עוד לא התנגן כלום</string>
   <string name="card_past">אין תור מהאפליקציה. אלה האחרונים</string>
+  <string name="card_close">לסגור</string><string name="card_up">לעמוד הקודם</string><string name="card_down">לעמוד הבא</string>
   <string name="key0">הקודם</string><string name="key1">ניגון</string><string name="key2">השהיה</string><string name="key3">הבא</string>
   <string name="strip">התא הנסתר</string>
   <string name="open_bench">שולחן העיצוב</string>
@@ -54,7 +55,7 @@
   <string name="set_follow">לאילו אפליקציות להקשיב</string><string name="set_follow_note">אפליקציה כבויה לא תופיע על הקסטה.</string>
   <string name="sleep">שלא יירדם</string><string name="sleep_note">אם אחרי כמה שעות הטייפ מפסיק להתעדכן, הטלפון הרדים אותו כדי לחסוך סוללה.</string><string name="sleep_go">להשאיר אותו ער</string>
   <string name="about">על טייפון</string>
-  <string name="about_text">טייפון רואה רק מה מתנגן: שם, אמן, אלבום ועטיפה. אין לו גישה לאינטרנט, והכול נשאר בטלפון.</string>
+  <string name="about_text">טייפון רואה רק מה מתנגן: שם, אומן, אלבום ועטיפה, וזה נשאר בטלפון. לרשת הוא פונה רק כדי להביא אלבומים ועטיפות של אומן שבחרת, מהקטלוג הפתוח של iTunes.</string>
   <string name="add_widget">להוסיף למסך הבית</string>
 
   <string name="step1">לחבר את המוזיקה</string>
@@ -66,4 +67,17 @@
   <string name="step2">להניח את הטייפ על מסך הבית</string>
   <string name="step2_text">אחר כך לחיצה ארוכה עליו מאפשרת למתוח אותו לכל גודל.</string>
   <string name="pin_manual">לחיצה ארוכה על מסך הבית, וידג׳טים, טייפון</string>
+  <string name="shop">אומנים ולהקות</string>
+  <string name="shop_he">א-ת</string><string name="shop_he_say">אומנים בעברית, א עד ת</string><string name="shop_en_say">אומנים באנגלית, A עד Z</string>
+  <string name="shop_index">קפיצה לאות</string>
+  <string name="shop_find">חיפוש</string><string name="shop_hint">שם של אומן או להקה</string><string name="shop_stop">לסגור את החיפוש</string>
+  <string name="shop_more">להוסיף מהקטלוג</string><string name="shop_none">לא נמצא כלום</string><string name="shop_offline">אין חיבור לרשת</string>
+  <string name="shop_remove">להוריד את %1$s מהרשימה?</string><string name="shop_remove_sub">תמיד אפשר להחזיר דרך החיפוש.</string><string name="shop_remove_go">להוריד</string><string name="cancel">לא, להשאיר</string>
+  <string name="shop_back">חזרה לאומנים</string><string name="shop_play_in">לנגן ב</string><string name="shop_no_player">לא נמצאה אפליקציית מוזיקה בטלפון</string>
+  <string name="shop_now">בטייפ</string><string name="shop_pick">בוחרים אומן, ואז אלבום</string>
+  <string name="shelf_wait">מביא את האלבומים…</string><string name="shelf_offline">אין חיבור לרשת. נגיעה כאן מנסה שוב.</string><string name="shelf_empty">לא נמצאו אלבומים לשם הזה. נגיעה כאן מנסה שוב.</string>
+  <string name="no_player">אין בטלפון אפליקציה שיכולה לנגן את האלבום</string>
+  <string name="walk_connect">לחבר מוזיקה</string>
+  <string name="step2_later">לא עכשיו</string>
+  <string name="metal_head">המתכת של הווקמן</string><string name="strip_head">מדבקת השם</string>
 </resources>

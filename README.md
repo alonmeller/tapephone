@@ -7,6 +7,10 @@
 - `tools/phone_test.py` מפעיל את האפליקציה על טלפון וירטואלי ומצלם כל שלב
 - `preview/` תצוגה מקדימה של הציורים על מחשב, בלי טלפון
 
-דורש אנדרואיד 12 ומעלה. אין לאפליקציה גישה לאינטרנט.
+מסך הפתיחה הוא חנות תקליטים: אומנים ולהקות לפי אותיות, ולכל אחד מדף אלבומים. אלבום שנבחר נכנס לווקמן שממלא את כל המסך.
 
-הגופנים: גברת לוין, Playpen Sans Hebrew, Heebo, Karantina, Suez One, Rubik, Fredoka, Miriam Libre ו-Handjet, כולם ברישיון OFL. הרישיונות נמצאים ב-`app/assets/licenses`.
+דורש אנדרואיד 12 ומעלה. האפליקציה פונה לרשת רק כדי להביא אלבומים ועטיפות של אומן שנבחר, מהקטלוג הפתוח של iTunes.
+
+הווקמן, המדף והארגז הם הדמיות תלת-ממד מקוריות שנעשו ב-Blender (`tools/walkman.py`, `tools/shop.py`).
+
+הגופנים: גברת לוין, Playpen Sans Hebrew, Heebo, Karantina, Suez One, Rubik, Fredoka, Miriam Libre, Varela Round ו-Handjet, כולם ברישיון OFL. הרישיונות נמצאים ב-`app/assets/licenses`.
