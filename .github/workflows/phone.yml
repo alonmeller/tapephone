@@ -5,7 +5,13 @@ on:
 jobs:
   phone:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { api: [35, 36] } }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 31, size: 720x1600, dpi: 280 }
+          - { api: 34, size: 1080x2340, dpi: 450 }
+          - { api: 36, size: 1440x3120, dpi: 560 }
     timeout-minutes: 45
     permissions: { contents: write }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
@@ -21,6 +27,8 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-34" "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
           mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n phone -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_7
+          C=$ANDROID_AVD_HOME/phone.avd/config.ini; S=${{ matrix.size }}; sed -i '/^hw.lcd/d; /^skin/d; /^showDeviceFrame/d' $C
+          printf 'hw.lcd.width=%s\nhw.lcd.height=%s\nhw.lcd.density=%s\nskin.name=%s\nskin.path=%s\n' "${S%x*}" "${S#*x}" "${{ matrix.dpi }}" "$S" "$S" >> $C; cat $C
       - name: Build
         run: |
           mkdir -p build && python3 tools/build.py app tapephone.apk && python3 tools/build.py test/fake fake.apk

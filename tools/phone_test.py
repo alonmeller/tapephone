@@ -28,11 +28,25 @@ def find(text=None, desc=None, pkg=None, cls=None, r=None, exact=True):
         return box(e)
 def tap(b, fx=.5, fy=.5): sh("shell", "input", "tap", str(int(b[0] + (b[2] - b[0]) * fx)), str(int(b[1] + (b[3] - b[1]) * fy)))
 def player(): return [l for l in sh("logcat", "-d", "-s", "FakePlayer:I").splitlines() if "FakePlayer" in l]
+def size(): return [int(v) for v in re.findall(r"\d+", sh("shell", "wm", "size"))[-2:]]
+SW, SH = size()
+def swipe(x1, y1, x2, y2, ms): sh("shell", "input", "swipe", str(int(x1)), str(int(y1)), str(int(x2)), str(int(y2)), str(ms))
+def pref(k): m = re.search(rf'name="{k}"[^>]*?(?:value="([^"]*)"|>([^<]*)<)', sh("shell", "cat", f"/data/data/{PK}/shared_prefs/tapephone.xml")); return None if m is None else m.group(1) or m.group(2)
+TABS = ("טייפ", "קסטה", "צבע", "אור", "מדבקות", "זכוכית", "כרטיס", "עוד")
+def tab(t):
+    """Opens one of the tape tabs, pulling the strip sideways when it is out of sight."""
+    for _ in range(4):
+        r = dump(); seen = {q: find(desc=q, r=r) for q in TABS}; b = seen[t]
+        if b and b[2] - b[0] > SW * .05: tap(b); time.sleep(3.2); return True
+        on = [q for q in TABS if seen[q]]
+        if not on: return False
+        y = sum(seen[on[0]][1::2]) / 2; later = TABS.index(t) > TABS.index(on[len(on) // 2]); swipe(SW * (.25 if later else .75), y, SW * (.75 if later else .25), y, 300); time.sleep(1)
+    return False
 def home():
     """Goes to the home screen page that holds the widget, and returns what is on it."""
     sh("shell", "input", "keyevent", "HOME"); time.sleep(1.6)
     for d in (0, 1, 1, -1, -1, -1):
-        if d: sh("shell", "input", "swipe", str(200 if d > 0 else 880), "1500", str(880 if d > 0 else 200), "1500", "200"); time.sleep(1.4)
+        if d: swipe(SW * (.18 if d > 0 else .82), SH * .62, SW * (.82 if d > 0 else .18), SH * .62, 200); time.sleep(1.4)
         r = dump()
         if find(desc="ניגון", r=r) or find(text="ניגון", r=r): return r
     return dump()
@@ -65,22 +79,17 @@ if all(k.values()):
     fake(at=3); home(); time.sleep(2); burst("roll", 4); tap(L); time.sleep(1.2); shot("drawer_closed"); fake(at=0); home(); tap(tape); time.sleep(2); shot("card"); c = len(player()); tap(tape, .5, .75); time.sleep(2); shot("card_row"); check(any("item" in l for l in player()[c:]), "touching a song on the card plays it")
     b = k["הבא"]; tap(b, .55, .80); time.sleep(1.5); shot("card_closed"); rec = subprocess.Popen(["adb", "shell", "sleep 1; am start -n com.example.fakeplayer/.FakeActivity --ei at 6"]); burst("swap", 14); rec.wait(timeout=40); time.sleep(1); shot("other_album"); sh("shell", "input", "keyevent", "HOME"); home()
     # 3. full screen
-    tap(k["מסך מלא"]); time.sleep(4); g = find(text="הבנתי"); g and tap(g); time.sleep(3); shot("full_desk"); w, h = [int(v) for v in re.findall(r"\d+", sh("shell", "wm", "size"))[-2:]]
-    for s in ("beach", "street", "black", "home"): sh("shell", "input", "swipe", str(int(w * .9)), str(int(h * .93)), str(int(w * .1)), str(int(h * .93)), "500"); time.sleep(3); shot("full_" + s)
-    sh("shell", "input", "swipe", str(int(w * .9)), str(int(h * .93)), str(int(w * .1)), str(int(h * .93)), "500"); time.sleep(2); sh("shell", "settings", "put", "system", "accelerometer_rotation", "0"); sh("shell", "settings", "put", "system", "user_rotation", "1"); time.sleep(4); shot("full_landscape_locked"); sh("emu", "sensor", "set", "acceleration", "9.8:0:0"); time.sleep(4); shot("full_landscape"); sh("emu", "sensor", "set", "acceleration", "0:9.8:0"); sh("shell", "settings", "put", "system", "user_rotation", "0"); time.sleep(3)
+    tap(k["מסך מלא"]); time.sleep(4); g = find(text="הבנתי"); g and tap(g); time.sleep(3); shot("full_desk"); w, h = SW, SH
+    for n_, s in enumerate(("beach", "street", "black", "home")): swipe(w * .9, h * .93, w * .1, h * .93, 500 if n_ != 1 else 120); time.sleep(3); shot("full_" + s); check(pref("scene") == str(n_ + 1), f"swiping changes the place to {s}")
+    swipe(w * .82, h * .34, w * .2, h * .345, 400); time.sleep(2); check(pref("scene") == "0", "a drag that starts on the tape changes the place too"); shot("full_back_to_desk")
+    tap([0, int(h * .30), w, int(h * .40)]); time.sleep(2); shot("full_card"); sh("shell", "input", "tap", str(int(w * .5)), str(int(h * .95))); time.sleep(1.5); shot("full_card_closed")
+    sh("shell", "settings", "put", "system", "accelerometer_rotation", "0"); sh("shell", "settings", "put", "system", "user_rotation", "1"); time.sleep(4); sh("emu", "sensor", "set", "acceleration", "9.8:0:0"); time.sleep(4); shot("full_landscape"); sh("emu", "sensor", "set", "acceleration", "0:9.8:0"); sh("shell", "settings", "put", "system", "user_rotation", "0"); time.sleep(3)
     sh("shell", "input", "keyevent", "BACK"); time.sleep(1.5); shot("after_back")
 # 4. the bench, tab by tab
 sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(5)
-for i, t in enumerate(("טייפ", "קסטה", "צבע", "אור", "מדבקות", "זכוכית", "כרטיס", "עוד")):
-    b = find(desc=t)
-    if b is None: sh("shell", "input", "swipe", "200", "1130", "900", "1130", "250"); time.sleep(.8); b = find(desc=t)
-    if b: tap(b); time.sleep(3.2); shot(f"tab{i}")
-    else: say("tab not found", t)
-b = find(desc="מדבקות")
-if b: tap(b); time.sleep(2); g = find(desc="ברק"); g and tap(g); time.sleep(1); g = find(desc="תגביר"); g and tap(g); time.sleep(2); shot("stickers_on")
-b = find(desc="טייפ")
-if b is None: sh("shell", "input", "swipe", "900", "1130", "200", "1130", "250"); time.sleep(.8); b = find(desc="טייפ")
-if b: tap(b); time.sleep(3); g = find(desc="אגוז"); g and tap(g); time.sleep(2.5); shot("walnut"); home(); time.sleep(2.5); shot("home_walnut")
+for i, t in enumerate(TABS): check(tab(t), f"tab {t} opens"); shot(f"tab{i}")
+if tab("מדבקות"): g = find(desc="ברק"); g and tap(g); time.sleep(1); g = find(desc="תגביר"); g and tap(g); time.sleep(2); shot("stickers_on")
+if tab("טייפ"): g = find(desc="אגוז"); g and tap(g); time.sleep(2.5); shot("walnut"); check(pref("deck") not in (None, "3"), "another player can be chosen"); home(); time.sleep(2.5); shot("home_walnut")
 # 5. no queue, then no player at all, then play brings it back
 fake(noqueue=True); r = home(); L = find(desc="התא הנסתר", r=r)
 if L: tap([L[0], L[1] - int((L[3] - L[1]) * 7), L[2], L[1] - int((L[3] - L[1]) * 2)]); time.sleep(1.6); shot("card_no_queue"); N = find(desc="הבא", r=r); N and tap(N, .55, .80); time.sleep(1)

@@ -58,29 +58,29 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
     private static final class W {
         final int id; float dw, dh, px; boolean ready, allowed; DeckLayout L; Look k; Bitmap base, glass, lamp, strip0, strip1; final Bitmap[] up = new Bitmap[4], dn = new Bitmap[4]; int icons = -1, held = -1, latch = -1; final Map<String, PendingIntent> taps = new HashMap<>();
         Bitmap tape, tapeOld; int swap = 1; String song = "", tapeKey = ""; Bitmap art; List<Track.Q> queue; float pack = -1; long swapTill, windTill; boolean windBack;
-        boolean drawer, card; LcdArt.Layout lcd; List<String> apps = new ArrayList<>(); Bitmap lcdB, lcdOut, roll; String rollFor; int rollKind, rollId = 1, drawerId = 1, cardId = 1; long drawerAt; CardArt.Layout cl; CardArt.Info ci; Bitmap cardB, cardOut; W(int i) { id = i; }
+        boolean drawer, card; LcdArt.Layout lcd; List<String> apps = new ArrayList<>(); Bitmap lcdB, lcdOut, roll; String rollFor; int rollKind, rollId = 1, drawerId = 1, cardId = 1, fit; long drawerAt; CardArt.Layout cl; CardArt.Info ci; Bitmap cardB, cardOut; W(int i) { id = i; }
     }
 
     private final Context c; private final AppWidgetManager awm; private final MediaHub hub; private final Store store; private final Handler h; private final Map<Integer, W> ws = new HashMap<>(); private volatile boolean screen = true; private final Bitmap none = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).asShared();
     private WidgetEngine(Context c) {
         this.c = c; awm = AppWidgetManager.getInstance(c); hub = MediaHub.get(c); store = Store.get(c); HandlerThread t = new HandlerThread("deck", Process.THREAD_PRIORITY_DISPLAY); t.start(); h = new Handler(t.getLooper()); hub.listen(this); store.listen(this); IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF); f.addAction(Intent.ACTION_SCREEN_ON);
-        c.registerReceiver(new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { screen = Intent.ACTION_SCREEN_ON.equals(i.getAction()); h.post(() -> { if (screen) for (W w : ws.values()) moving(w, true); schedule(); }); } }, f);
+        c.registerReceiver(new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { screen = Intent.ACTION_SCREEN_ON.equals(i.getAction()); go(() -> { if (screen) for (W w : ws.values()) moving(w, true); schedule(); }); } }, f);
     }
 
     // ---- entry points (any thread) -------------------------------------------------
     public int[] ids() { int[] r = awm.getAppWidgetIds(new ComponentName(c, DeckWidget.class)); return r == null ? new int[0] : r; }
     public void refreshAll() { refresh(ids(), false, null); }
-    public void refresh(int[] ids, boolean onlyIfResized, Runnable done) { h.post(() -> { try { for (int id : ids) { W w = of(id); float a = w.dw, b = w.dh; size(w); if (onlyIfResized && w.ready && Math.abs(a - w.dw) < 1 && Math.abs(b - w.dh) < 1) continue; full(w); } schedule(); } catch (RuntimeException e) { Log.e(TAG, "widget", e); } finally { if (done != null) done.run(); } }); }
-    public void removed(int[] ids) { h.post(() -> { for (int id : ids) ws.remove(id); schedule(); }); }
-    @Override public void onStoreChange() { h.removeCallbacks(all); h.postDelayed(all, 220); } private final Runnable all = () -> { for (int id : ids()) { W w = of(id); size(w); full(w); } schedule(); };
-    @Override public void onTrack(Track was, Track now) { h.post(() -> { for (W w : ws.values()) if (w.ready) follow(w, now); schedule(); }); }
+    public void refresh(int[] ids, boolean onlyIfResized, Runnable done) { go(() -> { try { for (int id : ids) { W w = of(id); float a = w.dw, b = w.dh; size(w); if (onlyIfResized && w.ready && Math.abs(a - w.dw) < 1 && Math.abs(b - w.dh) < 1) continue; full(w); } schedule(); } finally { if (done != null) done.run(); } }); }
+    public void removed(int[] ids) { go(() -> { for (int id : ids) ws.remove(id); schedule(); }); }
+    @Override public void onStoreChange() { h.removeCallbacks(all); h.postDelayed(all, 220); } private final Runnable all = () -> safe(() -> { for (int id : ids()) { W w = of(id); size(w); full(w); } schedule(); });
+    @Override public void onTrack(Track was, Track now) { go(() -> { for (W w : ws.values()) if (w.ready) follow(w, now); schedule(); }); }
     private W of(int id) { W w = ws.get(id); if (w == null) ws.put(id, w = new W(id)); return w; }
 
     // ---- timing ---------------------------------------------------------------------
-    private final Runnable tick = this::tick; private long packAt;
+    private final Runnable tick = () -> safe(this::tick); private long packAt;
     private void schedule() { h.removeCallbacks(tick); Track t = hub.track(); if (!screen || ws.isEmpty() || !t.playing()) return; boolean fast = false; long n = SystemClock.elapsedRealtime(); for (W w : ws.values()) if (w.drawer && n - w.drawerAt < 300000) fast = true; h.postDelayed(tick, fast ? 1000 - t.position() % 1000 + 15 : 5000); }
     private void tick() { long n = SystemClock.elapsedRealtime(); boolean packs = n - packAt > 4500; if (packs) packAt = n; for (W w : ws.values()) moving(w, packs); schedule(); }
-    private void after(W w, long ms, Runnable r) { h.postDelayed(() -> { if (w.ready && ws.get(w.id) == w) r.run(); }, ms); }
+    private void after(W w, long ms, Runnable r) { h.postDelayed(() -> { if (w.ready && ws.get(w.id) == w) safe(r); }, ms); }
 
     // ---- size ---------------------------------------------------------------------------
     private void size(W w) {
@@ -89,7 +89,9 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
     }
 
     // ---- pictures --------------------------------------------------------------------------
-    private void full(W w) { for (int i = 0; i < 4; i++) { try { layers(w); render(w); return; } catch (IllegalArgumentException | OutOfMemoryError e) { Log.w(TAG, "too large, drawing smaller", e); w.px *= .78f; } catch (RuntimeException e) { Log.e(TAG, "draw", e); return; } } }
+    private void full(W w) { for (int i = 0; i < 4; i++) { try { layers(w); render(w); return; } catch (OutOfMemoryError e) { Log.w(TAG, "no memory, drawing smaller", e); w.px *= .78f; } } }
+    /** Everything that draws goes through here: a picture that fails is logged, and the next change draws it again. */
+    private void go(Runnable r) { h.post(() -> safe(r)); } private static void safe(Runnable r) { try { r.run(); } catch (RuntimeException | OutOfMemoryError e) { Log.e(TAG, "widget", e); } }
     private void layers(W w) {
         Look k = w.k = store.lookCopy(); Track t = hub.track(); w.allowed = MediaHub.allowed(c); DeckLayout L = w.L = new DeckLayout(w.dw * w.px, w.dh * w.px, w.px, k.style().round); w.base = Painter.base(L, k).asShared(); w.glass = Painter.glass(L, k).asShared(); w.strip0 = Painter.strip(L, k, false).asShared(); w.strip1 = Painter.strip(L, k, true).asShared(); w.lamp = Painter.lamp(L, k).asShared(); w.icons = -1; w.held = -1; w.latch = -1; keys(w, t);
         w.apps = Apps.shortcuts(c); w.lcd = new LcdArt.Layout(L.drawer.width(), L.drawer.height(), w.apps.size(), L.d); w.taps.clear(); w.lcdOut = w.cardOut = w.tapeOld = null; w.rollFor = null; w.windTill = w.swapTill = 0; tape(w, t, false); if (w.drawer) lcd(w, t); if (w.card) card(w, t, w.ci == null ? 0 : w.ci.page); w.ready = true;
@@ -130,7 +132,7 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
         v.setOnClickPendingIntent(R.id.strip, tap(w, "strip", 0)); v.setOnClickPendingIntent(KEY[0], tap(w, "prev", 0)); v.setOnClickPendingIntent(KEY[1], t.alive ? tap(w, "play", 0) : screen(w, "wake", WakeActivity.class)); v.setOnClickPendingIntent(KEY[2], tap(w, "pause", 0)); v.setOnClickPendingIntent(KEY[3], tap(w, "next", 0)); v.setOnClickPendingIntent(R.id.tapFull, screen(w, "full", FullActivity.class)); v.setOnClickPendingIntent(R.id.tapBrand, screen(w, "bench", MainActivity.class)); v.setOnClickPendingIntent(R.id.tapTape, w.allowed ? tap(w, "tape", 0) : screen(w, "bench", MainActivity.class)); v.setContentDescription(R.id.tapTape, t.empty() ? c.getString(R.string.app_name) : t.title + (t.artist.isEmpty() ? "" : ", " + t.artist));
         at(v, R.id.drawerBox, w, L.drawer, 0, 0); v.removeAllViews(R.id.drawerBox); if (w.drawer && w.lcdB != null) v.addStableView(R.id.drawerBox, drawerView(w), w.drawerId); else if (w.lcdOut != null) { n = views(R.layout.w_drawer_out); img(n, R.id.partOut, w.lcdOut); v.addStableView(R.id.drawerBox, n, w.drawerId); }
         at(v, R.id.cardBox, w, L.card, 0, 0); v.removeAllViews(R.id.cardBox); if (w.card && w.cardB != null) v.addStableView(R.id.cardBox, cardView(w), w.cardId); else if (w.cardOut != null) { n = views(R.layout.w_card_out); img(n, R.id.partOut, w.cardOut); v.addStableView(R.id.cardBox, n, w.cardId); }
-        awm.updateAppWidget(w.id, v);
+        try { awm.updateAppWidget(w.id, v); w.fit = 0; } catch (IllegalArgumentException e) { if (++w.fit > 5) { w.fit = 0; throw e; } Log.w(TAG, "too large, drawing smaller", e); w.px *= .80f; layers(w); render(w); }
     }
     /** Which key stays down: play, pause, or none. */
     private static int held(Track t) { return t.state == Track.PLAYING ? 1 : t.state == Track.PAUSED && t.alive ? 2 : 0; }
@@ -163,7 +165,7 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
             case "row": on(id, w -> { if (w.ci == null || w.cl == null) return; int n = w.ci.page * w.cl.perPage + arg; if (n < w.ci.items.size() && w.ci.items.get(n).id != -1) { long q = w.ci.items.get(n).id; ui.post(() -> { s.tick(); s.play(s.down); hub.playItem(q); }); } }); break; default:
         }
     }
-    private interface Do { void with(W w); } private void on(int id, Do d) { h.post(() -> { W w = of(id); if (!w.ready) { size(w); full(w); } if (w.ready) d.with(w); schedule(); }); }
+    private interface Do { void with(W w); } private void on(int id, Do d) { go(() -> { W w = of(id); if (!w.ready) { size(w); full(w); } if (w.ready) d.with(w); schedule(); }); }
     private void press(W w, int k, boolean back) { w.held = k; w.windTill = SystemClock.elapsedRealtime() + 720; w.windBack = back; render(w); after(w, 130, () -> { if (w.held == k) { w.held = -1; render(w); } }); after(w, 735, () -> { if (SystemClock.elapsedRealtime() >= w.windTill) render(w); }); }
     private void drawer(W w) { if (w.drawer) { w.drawer = false; w.lcdOut = w.lcdB; w.drawerId++; render(w); after(w, 260, () -> { if (!w.drawer && w.lcdOut != null) { w.lcdOut = null; render(w); } }); } else { w.drawer = true; w.drawerAt = SystemClock.elapsedRealtime(); w.lcdOut = null; w.rollFor = null; w.drawerId++; lcd(w, hub.track()); render(w); } }
     private void cardOpen(W w, boolean on) { if (w.card == on) return; w.card = on; w.cardId++; if (on) { Track t = hub.track(); int a = Play.active(t); w.cardOut = null; card(w, t, a < 0 ? 0 : a / perPage(w, t.queue.size())); render(w); } else { w.cardOut = w.cardB; render(w); after(w, 290, () -> { if (!w.card && w.cardOut != null) { w.cardOut = w.cardB = null; w.ci = null; render(w); } }); } }
