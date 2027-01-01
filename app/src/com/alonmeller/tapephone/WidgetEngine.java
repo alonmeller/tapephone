@@ -102,7 +102,7 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
     }
     private void keys(W w, Track t) { int n = t.jump ? 1 : 0; if (n == w.icons) return; w.icons = n; int[] ic = {n == 1 ? DeckArt.I_BACK15 : DeckArt.I_PREV, DeckArt.I_PLAY, DeckArt.I_PAUSE, n == 1 ? DeckArt.I_FWD15 : DeckArt.I_NEXT}; for (int i = 0; i < 4; i++) { w.up[i] = Painter.key(w.L, w.k, i, ic[i], 0).asShared(); w.dn[i] = Painter.key(w.L, w.k, i, ic[i], 1).asShared(); } }
     private void tape(W w, Track t, boolean slide) {
-        Bitmap b = Painter.tape(w.L, w.k, Play.tape(w.k, t), Play.label(c, w.k, t, w.allowed), w.pack = t.fraction(), true).asShared(); w.song = t.songKey(); w.tapeKey = t.tapeKey(); w.art = t.art; if (slide && w.tape != null) { w.tapeOld = w.tape; w.swap++; w.swapTill = SystemClock.elapsedRealtime() + SWAP; after(w, SWAP + 10, () -> { if (SystemClock.elapsedRealtime() >= w.swapTill) { w.tapeOld = null; render(w); } }); } w.tape = b;
+        Bitmap b = Painter.tape(w.L, w.k, Play.tape(w.k, t), Play.label(c, w.k, t, w.allowed), w.pack = t.fraction(), true).asShared(); w.song = t.songKey(); w.tapeKey = Play.key(t); w.art = t.art; if (slide && w.tape != null) { w.tapeOld = w.tape; w.swap++; w.swapTill = SystemClock.elapsedRealtime() + SWAP; after(w, SWAP + 10, () -> { if (SystemClock.elapsedRealtime() >= w.swapTill) { w.tapeOld = null; render(w); } }); } w.tape = b;
     }
     private void lcd(W w, Track t) {
         if (w.rollFor == null || !w.rollFor.equals(t.title)) { w.rollFor = t.title; Bitmap b = Painter.marquee(w.L, w.k, t.title, w.lcd); w.roll = b == null ? null : b.asShared(); w.rollId++; if (b != null) { float sec = b.getWidth() / 2f / w.px / 30; w.rollKind = (Ink.rtl(t.title) ? 3 : 0) + (sec < 12 ? 0 : sec < 21 ? 1 : 2); } }
@@ -113,7 +113,7 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
 
     // ---- what changed -------------------------------------------------------------------------
     private void follow(W w, Track t) {
-        boolean song = !t.songKey().equals(w.song), other = !t.tapeKey().equals(w.tapeKey), art = t.art != w.art; if (other || song || (art && w.k.cover)) tape(w, t, other && screen); w.art = t.art; keys(w, t); if (w.latch == held(t)) w.latch = -1; if (w.drawer) lcd(w, t); if (w.card && (song || art || t.queue != w.queue)) { int a = Play.active(t); card(w, t, song && a >= 0 ? a / w.cl.perPage : w.ci.page); } render(w);
+        boolean song = !t.songKey().equals(w.song), other = !Play.key(t).equals(w.tapeKey), art = t.art != w.art; if (other || song || (art && w.k.cover)) tape(w, t, other && screen); w.art = t.art; keys(w, t); if (w.latch == held(t)) w.latch = -1; if (w.drawer) lcd(w, t); if (w.card && (song || art || t.queue != w.queue)) { int a = Play.active(t); card(w, t, song && a >= 0 ? a / w.cl.perPage : w.ci.page); } render(w);
     }
     private void moving(W w, boolean packs) {
         if (!w.ready) return; Track t = hub.track(); boolean ch = false; if (w.drawer) { lcd(w, t); ch = true; }

@@ -58,10 +58,10 @@ final class LiveDeck implements MediaHub.Listener {
     private void makeTape(boolean slideIn) {
         final Parts q = p; if (q == null) return; final int g = ++tapeGen; final Track t = hub.track(); final boolean ok = MediaHub.allowed(c); final Look k = Store.copy(look); k.light = q.k.light; k.lightAmt = q.k.lightAmt; final float f = t.fraction(); tapeBusy = true;
         work.execute(() -> { Tapes.Style s = Play.tape(k, t); Bitmap b = Painter.tape(q.L, k, s, Play.label(c, k, t, ok), f, false); float r = TapeArt.hubRadius(s) * q.L.mm(); int z = Math.max(2, (int) Math.ceil(r * 2)); Bitmap m = Bitmap.createBitmap(z, z, Bitmap.Config.ARGB_8888); Canvas mc = new Canvas(m); float u = z / (2 * TapeArt.hubRadius(s)); mc.scale(u, u); TapeArt.tinted(mc, TapeArt.hubRadius(s), TapeArt.hubRadius(s), TapeArt.hubRadius(s), s.hub, 0); mc.scale(1 / u, 1 / u); DeckArt.light(mc, k, q.L, q.L.hubX(true) - r, q.L.hubY() - r, z, z);
-            ui.post(() -> { if (g != tapeGen) { return; } tapeBusy = false; if (slideIn && tape != null) { tapeOld = tape; reelOld = reel; tsOld = ts; slide = 0; } tape = b; reel = m; ts = s; packAt = f; tapeKey = t.tapeKey(); song = t.songKey(); art = t.art; host.redraw(); }); });
+            ui.post(() -> { if (g != tapeGen) { return; } tapeBusy = false; if (slideIn && tape != null) { tapeOld = tape; reelOld = reel; tsOld = ts; slide = 0; } tape = b; reel = m; ts = s; packAt = f; tapeKey = Play.key(t); song = t.songKey(); art = t.art; host.redraw(); }); });
     }
     @Override public void onTrack(Track was, Track now) {
-        if (!live || p == null) return; boolean tk = !now.tapeKey().equals(tapeKey), sg = !now.songKey().equals(song); if (tk || sg || (now.art != art && look.cover)) { makeTape(tk && tape != null && slide >= 1); rollFor = null; } art = now.art;
+        if (!live || p == null) return; boolean tk = !Play.key(now).equals(tapeKey), sg = !now.songKey().equals(song); if (tk || sg || (now.art != art && look.cover)) { makeTape(tk && tape != null && slide >= 1); rollFor = null; } art = now.art;
         if ((now.jump ? 1 : 0) != p.icons) { final Parts q = p; final boolean j = now.jump; work.execute(() -> { final Parts n = new Parts(); n.L = q.L; n.k = q.k; keys(n, j); ui.post(() -> { if (p == q) { System.arraycopy(n.key, 0, q.key, 0, 4); q.icons = n.icons; host.redraw(); } }); }); }
         if (cardOn && (sg || now.queue != was.queue || now.art != was.art)) { int a = Play.active(now); openCard(sg && a >= 0 && cl != null ? a / cl.perPage : ci == null ? -1 : ci.page); } lcdAt = 0; host.redraw();
     }

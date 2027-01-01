@@ -29,7 +29,7 @@ final class Starter implements MediaHub.Listener {
     private static Starter now; static Starter current() { return now; }
     static Starter play(Context c, Library.Album a, String pkg, Note n) { if (now != null) now.stop(); now = new Starter(c.getApplicationContext(), a, pkg, n); now.begin(); return now; }
 
-    private final Context c; final Library.Album album; final String pkg; private Note note; private final MediaHub hub; private final Handler h = new Handler(Looper.getMainLooper()); private final String before; private final boolean wasPlaying; int state = ASKING; private MediaBrowser wire; private long askedAt, openedAt; private int asks; private boolean over, named;
+    private final Context c; final Library.Album album; final String pkg; private Note note; private final MediaHub hub; private final Handler h = new Handler(Looper.getMainLooper()); private final String before; private final boolean wasPlaying; int state = ASKING; private MediaBrowser wire; private long askedAt, openedAt; private int asks; private boolean over, named; private long insteadAt;
     private Starter(Context c, Library.Album a, String pkg, Note n) { this.c = c; album = a; this.pkg = pkg; note = n; hub = MediaHub.get(c); Track t = hub.track(); before = t.songKey(); wasPlaying = t.playing(); }
     void note(Note n) { note = n; } void stop() { over = true; h.removeCallbacksAndMessages(null); hub.forget(this); drop(); if (now == this) now = null; }
     private void drop() { if (wire != null) { try { wire.disconnect(); } catch (RuntimeException ignored) { } wire = null; } }
@@ -63,14 +63,14 @@ final class Starter implements MediaHub.Listener {
     /** Opens the music app on the album. Call it while a screen of ours is in front. It starts from the app and not from that screen, or the music app would end up in the small window. */
     void open() {
         if (over) return; openedAt = SystemClock.elapsedRealtime(); boolean blind = !MediaHub.full(c); named = blind && !pkg.equals(Apps.SPOTIFY) && !pkg.equals(Apps.YOUTUBE) && auto(c) && !tired("named"); Intent w = named || (!blind && pkg.equals(Apps.YTM)) ? go(name(), page(), app()) : go(page(), name(), app()); if (w == null) { to(FAILED); stop(); return; } to(OPEN);
-        if (named) h.postDelayed(this::instead, 6000); else if (blind || pkg.equals(Apps.SPOTIFY) || pkg.equals(Apps.YOUTUBE)) tell(); else { h.postDelayed(this::nudge, 1800); h.postDelayed(this::nudge, 4200); }
+        if (named) h.postDelayed(this::instead, 7500); else if (blind || pkg.equals(Apps.SPOTIFY) || pkg.equals(Apps.YOUTUBE)) tell(); else { h.postDelayed(this::nudge, 1800); h.postDelayed(this::nudge, 4200); }
         h.postDelayed(() -> { if (!over) { stop(); FullActivity.tidy(); } }, 120000);
     }
     /** Without access nobody can ask for an exact album; the owner decides whether the app should start by name, or wait for a touch on the exact one. */
     static boolean auto(Context c) { return Store.get(c).p.getBoolean("auto", true); }
     private Intent go(Intent... ways) { for (Intent i : ways) { if (i != null) try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return i; } catch (ActivityNotFoundException | SecurityException ignored) { } } return null; }
     /** Asked to start the album by name, the app stayed silent: show the album itself instead. */
-    private void instead() { if (over || state != OPEN || done(hub.track())) return; learn("named", false); named = false; go(page(), app()); tell(); }
+    private void instead() { if (over || state != OPEN || done(hub.track())) return; learn("named", false); named = false; insteadAt = SystemClock.elapsedRealtime(); go(page(), app()); tell(); }
     private void tell() { android.widget.Toast.makeText(c, c.getString(R.string.touch_album, Apps.label(c, pkg)), android.widget.Toast.LENGTH_LONG).show(); }
     private void nudge() { if (over || state != OPEN || done(hub.track())) return; if (!hub.running()) return; MediaController m = hub.of(pkg); if (m != null) { if (pkg.equals(Apps.APPLE)) asks = 0; ask(m); } }
     /** Plays by name. Spotify only opens its search for it. */
@@ -86,5 +86,5 @@ final class Starter implements MediaHub.Listener {
     /** The right album plays, or something new has started since we asked. */
     private boolean done(Track t) { if (!MediaHub.full(c)) return openedAt > 0 && hub.soundSince() > openedAt; if (!t.playing() || !t.sure || !t.pkg.equals(pkg)) return false; if (askedAt == 0 && openedAt == 0) return false; return matches(t) ? !(wasPlaying && before.equals(t.songKey()) && SystemClock.elapsedRealtime() - Math.max(askedAt, openedAt) < 900) : !t.songKey().equals(before); }
     @Override public void onTrack(Track was, Track t) { if (!over && state != PLAYING && done(t)) hit(); }
-    private void hit() { boolean away = state == OPEN; if (!away) learn("quiet", true); else if (named) learn("named", true); to(PLAYING); if (away && SystemClock.elapsedRealtime() - openedAt < 150000) FullActivity.front(c); h.removeCallbacksAndMessages(null); hub.forget(this); h.postDelayed(this::stop, 4000); }
+    private void hit() { boolean away = state == OPEN; if (!away) learn("quiet", true); else if (named || (insteadAt > 0 && SystemClock.elapsedRealtime() - insteadAt < 3500)) learn("named", true); to(PLAYING); if (away && SystemClock.elapsedRealtime() - openedAt < 150000) FullActivity.front(c); h.removeCallbacksAndMessages(null); hub.forget(this); h.postDelayed(this::stop, 4000); }
 }
