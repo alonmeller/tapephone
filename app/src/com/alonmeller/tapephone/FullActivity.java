@@ -52,7 +52,7 @@ public final class FullActivity extends Activity {
     /** The Walkman is held upright, like the real one; the other places turn with the phone. */
     private void turn(int scene) { setRequestedOrientation(scene == WALK ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR); }
     private void leave() { if (fromShop) startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); finish(); overridePendingTransition(R.anim.hold, R.anim.fade_out); }
-    @Override protected void onDestroy() { super.onDestroy(); if (shown == this) shown = null; }
+    @Override protected void onDestroy() { super.onDestroy(); if (shown != this) return; shown = null; Starter s = Starter.current(); if (s != null && s.state != Starter.PLAYING && !isChangingConfigurations()) s.stop(); }
     private void back() { if (!(stage.scene == WALK ? stage.walk.closeCard() : stage.deck.closeCard())) leave(); } @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) bars(); }
     @Override protected void onStart() { super.onStart(); stage.walk.start(); stage.live = true; if (stage.scene != WALK) stage.wakeDeck(); awake(); } @Override protected void onStop() { super.onStop(); stage.live = false; if (stage.deckOn) stage.deck.stop(); stage.deckOn = false; stage.walk.stop(); }
@@ -117,7 +117,7 @@ public final class FullActivity extends Activity {
         }
         /** The music app did not answer the play key: put its album on again. */
         @Override public void again() { MediaHub m = MediaHub.get(getContext()); Library.Album a = m.inside(); String k = m.track().pkg; if (!Apps.has(getContext(), k)) k = Apps.player(getContext()); if (a == null || k == null) return; final String p = k; Starter.play(getContext(), a, p, (st, x) -> { if (st == Starter.NEEDED) openPlayer(); invalidate(); }); }
-        @Override public void openPlayer() { Starter s = Starter.current(); if (s == null) return; shrink(); s.open(FullActivity.this); } @Override public void ejected() { if (!fromShop) fromShop = true; leave(); } @Override public void access() { startActivity(new Intent(getContext(), MainActivity.class).putExtra("setup", true)); finish(); }
+        @Override public void openPlayer() { Starter s = Starter.current(); if (s == null) return; shrink(); s.open(); } @Override public void ejected() { if (!fromShop) fromShop = true; leave(); } @Override public void access() { startActivity(new Intent(getContext(), MainActivity.class).putExtra("setup", true)); finish(); }
         @Override public void redraw() { postInvalidateOnAnimation(); } @Override public void fullKey() { if (!MediaHub.allowed(getContext())) startActivity(new Intent(getContext(), MainActivity.class)); finish(); } @Override public void openApp(String k) { Intent i = getPackageManager().getLaunchIntentForPackage(k); if (i != null) { startActivity(i); finish(); } } @Override public void stickersMoved(Look k) { } @Override public void stickerPicked(int i) { }
         @Override protected void onDetachedFromWindow() { super.onDetachedFromWindow(); io.shutdown(); }
     }

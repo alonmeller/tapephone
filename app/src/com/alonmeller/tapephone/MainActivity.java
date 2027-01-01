@@ -65,7 +65,10 @@ public final class MainActivity extends Activity implements Library.Change, Medi
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); take(i); }
     private void take(Intent i) { if (i != null && i.getBooleanExtra("setup", false)) { i.removeExtra("setup"); if (!Setup.access(this)) h.postDelayed(this::access, 200); } }
     @Override protected void onStart() { super.onStart(); seen = true; BootReceiver.rebind(this); MediaHub.get(this).listen(this); MediaHub.get(this).start(); lib.listen(this); if (root.getWidth() > 0) Shop.load(this, root.getWidth(), this::drawn); foot.track(MediaHub.get(this).track()); }
-    @Override protected void onResume() { super.onResume(); FullActivity.tidy(); steps(); players(); fly.clear(); stock.taken = null; stock.notifyDataSetChanged(); if (sheet.getVisibility() == View.VISIBLE && Setup.access(this) && "access".equals(sheet.getTag())) closeSheet(); }
+    /** Back in the shop for good: nobody waits for that album any more. */
+    private final Runnable returned = () -> { Starter s = Starter.current(); if (s != null && s.state != Starter.PLAYING) s.stop(); FullActivity.tidy(); };
+    @Override protected void onPause() { super.onPause(); h.removeCallbacks(returned); }
+    @Override protected void onResume() { super.onResume(); h.postDelayed(returned, 1500); steps(); players(); fly.clear(); stock.taken = null; stock.notifyDataSetChanged(); if (sheet.getVisibility() == View.VISIBLE && Setup.access(this) && "access".equals(sheet.getTag())) closeSheet(); }
     @Override protected void onStop() { super.onStop(); seen = false; MediaHub.get(this).forget(this); lib.forget(this); fly.clear(); Covers.get(this).tidy(); h.postDelayed(() -> { if (!seen) Shop.drop(); }, 60000); }
     @Override protected void onDestroy() { super.onDestroy(); art.shutdown(); h.removeCallbacksAndMessages(null); }
     private int px(float v) { return Math.round(v * d); }

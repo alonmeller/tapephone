@@ -60,17 +60,17 @@ final class Starter implements MediaHub.Listener {
 
     // ---- with the app open -------------------------------------------------------------
     private void loud() { if (over || state != ASKING) return; if (done(hub.track())) { hit(); return; } h.removeCallbacksAndMessages(null); if (asks > 0) learn("quiet", false); to(NEEDED); }
-    /** Opens the music app on the album. Call it from a screen that is in front. */
-    void open(Context from) {
-        if (over) return; openedAt = SystemClock.elapsedRealtime(); boolean blind = !MediaHub.full(c); named = blind && !pkg.equals(Apps.SPOTIFY) && !pkg.equals(Apps.YOUTUBE) && auto(c) && !tired("named"); Intent w = named || (!blind && pkg.equals(Apps.YTM)) ? go(from, name(), page(), app()) : go(from, page(), name(), app()); if (w == null) { to(FAILED); stop(); return; } to(OPEN);
+    /** Opens the music app on the album. Call it while a screen of ours is in front. It starts from the app and not from that screen, or the music app would end up in the small window. */
+    void open() {
+        if (over) return; openedAt = SystemClock.elapsedRealtime(); boolean blind = !MediaHub.full(c); named = blind && !pkg.equals(Apps.SPOTIFY) && !pkg.equals(Apps.YOUTUBE) && auto(c) && !tired("named"); Intent w = named || (!blind && pkg.equals(Apps.YTM)) ? go(name(), page(), app()) : go(page(), name(), app()); if (w == null) { to(FAILED); stop(); return; } to(OPEN);
         if (named) h.postDelayed(this::instead, 6000); else if (blind || pkg.equals(Apps.SPOTIFY) || pkg.equals(Apps.YOUTUBE)) tell(); else { h.postDelayed(this::nudge, 1800); h.postDelayed(this::nudge, 4200); }
-        h.postDelayed(() -> { if (!over) { stop(); FullActivity.tidy(); } }, 180000);
+        h.postDelayed(() -> { if (!over) { stop(); FullActivity.tidy(); } }, 120000);
     }
     /** Without access nobody can ask for an exact album; the owner decides whether the app should start by name, or wait for a touch on the exact one. */
     static boolean auto(Context c) { return Store.get(c).p.getBoolean("auto", true); }
-    private static Intent go(Context from, Intent... ways) { for (Intent i : ways) { if (i != null) try { from.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return i; } catch (ActivityNotFoundException | SecurityException ignored) { } } return null; }
+    private Intent go(Intent... ways) { for (Intent i : ways) { if (i != null) try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return i; } catch (ActivityNotFoundException | SecurityException ignored) { } } return null; }
     /** Asked to start the album by name, the app stayed silent: show the album itself instead. */
-    private void instead() { if (over || state != OPEN || done(hub.track())) return; learn("named", false); named = false; go(c, page(), app()); tell(); }
+    private void instead() { if (over || state != OPEN || done(hub.track())) return; learn("named", false); named = false; go(page(), app()); tell(); }
     private void tell() { android.widget.Toast.makeText(c, c.getString(R.string.touch_album, Apps.label(c, pkg)), android.widget.Toast.LENGTH_LONG).show(); }
     private void nudge() { if (over || state != OPEN || done(hub.track())) return; if (!hub.running()) return; MediaController m = hub.of(pkg); if (m != null) { if (pkg.equals(Apps.APPLE)) asks = 0; ask(m); } }
     /** Plays by name. Spotify only opens its search for it. */
