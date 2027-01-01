@@ -3,7 +3,7 @@
 from phone import *
 
 def opened(c): return [x for x in player()[c:] if "opened by name" in x]
-def quiet(): sh("shell", "cmd", "media_session", "dispatch", "pause"); time.sleep(1)
+def quiet(): sh("shell", "cmd", "media_session", "dispatch", "pause"); sh("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); time.sleep(1)
 boot("tapephone-light.apk", "fake.apk")
 o = sh("shell", "dumpsys", "package", PK); check("NOTIFICATION_LISTENER" not in o and "NotificationListener" not in o, "the app cannot ask for notification access")
 # 1. first run: nothing to set up, the widget is only offered

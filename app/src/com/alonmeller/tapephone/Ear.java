@@ -28,10 +28,11 @@ final class Ear {
     void start() {
         if (!on) { on = true; am.registerAudioPlaybackCallback(back, h); IntentFilter f = new IntentFilter(); for (String k : new String[]{SP + "metadatachanged", SP + "playbackstatechanged", AN + "metachanged", AN + "playstatechanged"}) f.addAction(k); try { if (android.os.Build.VERSION.SDK_INT >= 33) c.registerReceiver(said, f, Context.RECEIVER_EXPORTED); else c.registerReceiver(said, f); } catch (RuntimeException ignored) { } } check();
     }
-    private boolean loud() { try { for (AudioPlaybackConfiguration a : am.getActivePlaybackConfigurations()) if (a.getAudioAttributes().getUsage() == AudioAttributes.USAGE_MEDIA) return true; } catch (RuntimeException ignored) { } return am.isMusicActive(); }
+    private boolean players() { try { for (AudioPlaybackConfiguration a : am.getActivePlaybackConfigurations()) if (a.getAudioAttributes().getUsage() == AudioAttributes.USAGE_MEDIA) return true; } catch (RuntimeException ignored) { } return false; }
+    private boolean loud() { return players() || am.isMusicActive(); } private final Runnable look = this::check;
     private final Runnable sure = this::over; private void over() { doubt = false; if (sound && !loud()) { sound = false; changed.run(); } }
     /** A short silence between two songs is not the end of the music. */
-    void check() { boolean s = loud(); if (s) { h.removeCallbacks(sure); doubt = false; if (!sound) { sound = true; since = SystemClock.elapsedRealtime(); changed.run(); } } else if (sound && !doubt) { doubt = true; h.postDelayed(sure, 800); } }
+    void check() { boolean p = players(), s = p || am.isMusicActive(); h.removeCallbacks(look); if (s && !p) h.postDelayed(look, 900); /* sound without a known player: nobody will tell when it ends */ if (s) { h.removeCallbacks(sure); doubt = false; if (!sound) { sound = true; since = SystemClock.elapsedRealtime(); changed.run(); } } else if (sound && !doubt) { doubt = true; h.postDelayed(sure, 800); } }
     /** Our own pause key was pressed: no need to wait for the silence. */
     void hush() { h.removeCallbacks(sure); doubt = false; sound = false; h.postDelayed(this::check, 900); }
     void key(int k) { long n = SystemClock.uptimeMillis(); am.dispatchMediaKeyEvent(new KeyEvent(n, n, KeyEvent.ACTION_DOWN, k, 0)); am.dispatchMediaKeyEvent(new KeyEvent(n, n, KeyEvent.ACTION_UP, k, 0)); }
