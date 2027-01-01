@@ -32,7 +32,7 @@ def home(): sh("shell", "input", "keyevent", "HOME"); time.sleep(1.6)
 def fake(**k): a = ["shell", "am", "start", "-n", "com.example.fakeplayer/.FakeActivity"]; [a.extend(["--ez" if isinstance(v, bool) else "--ei", x, str(v).lower()]) for x, v in k.items()]; sh(*a); time.sleep(1.5)
 
 say(sh("shell", "getprop", "ro.build.version.release"), sh("shell", "wm", "size"), sh("shell", "wm", "density"), sh("shell", "getprop", "persist.sys.locale"))
-say(sh("install", "-r", "-g", "tapephone.apk")); say(sh("install", "-r", "-g", "fake.apk")); sh("logcat", "-c"); sh("shell", "settings", "put", "global", "window_animation_scale", "1")
+say(sh("install", "-r", "-g", "tapephone.apk")); say(sh("install", "-r", "-g", "fake.apk")); sh("logcat", "-c"); sh("shell", "settings", "put", "global", "hide_error_dialogs", "1"); sh("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS"); say("apps", [l[8:] for l in sh("shell", "pm", "list", "packages").splitlines() if re.search("youtube|spotify|music|podcast", l)])
 # 1. first run, before access is given
 sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(7); shot("first_run"); r = dump(); check(find(text="לחבר את המוזיקה", r=r) is not None, "setup card is shown before access")
 sh("shell", "cmd", "notification", "allow_listener", f"{PK}/{PK}.TapeListener"); time.sleep(1); fake(); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(5); shot("bench_connected")
@@ -81,7 +81,9 @@ if b: tap(b); time.sleep(3); g = find(desc="אגוז"); g and tap(g); time.sleep
 fake(noqueue=True); home(); r = dump(); L = find(desc="התא הנסתר", r=r)
 if L: tap([L[0], L[1] - int((L[3] - L[1]) * 7), L[2], L[1] - int((L[3] - L[1]) * 2)]); time.sleep(1.6); shot("card_no_queue"); N = find(desc="הבא", r=r); N and tap(N, .55, .80); time.sleep(1)
 sh("shell", "am", "force-stop", "com.example.fakeplayer"); time.sleep(2); home(); shot("player_gone"); c = len(player()); b = find(desc="ניגון"); b and tap(b); time.sleep(4); shot("woken"); check(any("play" in l for l in player()[c:]), "play wakes a closed player")
-# 6. restart of our own process
+# 6. the real YouTube app, with an open-licensed film
+sh("shell", "pm", "grant", "com.google.android.youtube", "android.permission.POST_NOTIFICATIONS"); sh("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "https://www.youtube.com/watch?v=aqz-KE-bpKQ", "-p", "com.google.android.youtube"); time.sleep(25); shot("youtube"); ms = sh("shell", "dumpsys", "media_session"); i = ms.find("Sessions Stack"); say(ms[i:i + 2500]); sh("shell", "am", "start", "-n", f"{PK}/.FullActivity"); time.sleep(4); shot("youtube_full"); sh("shell", "input", "keyevent", "BACK"); home(); shot("youtube_home")
+# 7. restart of our own process
 sh("shell", "am", "kill", PK); time.sleep(1); sh("shell", "am", "crash", PK) if False else None; home(); time.sleep(2); shot("after_kill")
 lc = sh("logcat", "-d", "-v", "brief", t=60); open(f"{OUT}/logcat.txt", "w").write(lc); crash = [l for l in lc.splitlines() if re.search(r"FATAL EXCEPTION|ANR in " + re.escape(PK), l)]; ours = [l for l in lc.splitlines() if "Tapephone" in l or "couldn't add widget" in l.lower() or "RemoteViews" in l and "rror" in l or "ActionException" in l]; say("crash lines", crash[:10]); say("our warnings", *ours[:30], sep="\n") if False else say("our warnings\n" + "\n".join(ours[:40])); check(not crash, "no crash"); i = lc.find("FATAL EXCEPTION")
 if i >= 0: say(lc[i - 200:i + 3500])

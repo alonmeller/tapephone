@@ -6,7 +6,7 @@ import java.util.List;
 /** Everything the owner can change about the player. */
 public final class Look {
     public static final class Sticker { public int id; public float x, y, size, rot; public Sticker(int id, float x, float y, float size, float rot) { this.id = id; this.x = x; this.y = y; this.size = size; this.rot = rot; } }
-    public int deck = 0, paint = 0, light = 0, tape = -1, label = 0, card = 0; public float lightAmt = .7f, dust = .25f, smudge = .2f, scratch = .15f; public boolean cover = false; public final List<Sticker> stickers = new ArrayList<>();
+    public int deck = 3, paint = 0, light = 0, tape = -1, label = 0, card = 0; public float lightAmt = .7f, dust = .25f, smudge = .2f, scratch = .15f; public boolean cover = false; public final List<Sticker> stickers = new ArrayList<>();
     public Decks.Style style() { return Decks.ALL[Math.floorMod(deck, Decks.ALL.length)].painted(paint); }
 
     public static final String[] LIGHTS = {"אור יום", "מנורה", "שקיעה", "ירח", "ניאון", "נר"};

@@ -28,7 +28,7 @@ public final class Store {
     public void changed() { for (Change c : ls) c.onStoreChange(); }
 
     public synchronized Look look() {
-        if (look != null) return look; Look k = new Look(); k.deck = p.getInt("deck", 0); k.paint = p.getInt("paint", 0); k.light = clamp(p.getInt("light", 0), Look.LIGHTS.length); k.lightAmt = p.getFloat("lightAmt", .7f); k.tape = p.getInt("tape", -1); k.label = p.getInt("label", 0); k.card = p.getInt("card", 0); k.cover = p.getBoolean("cover", false); k.dust = p.getFloat("dust", .25f); k.smudge = p.getFloat("smudge", .2f); k.scratch = p.getFloat("scratch", .15f);
+        if (look != null) return look; Look k = new Look(); k.deck = p.getInt("deck", 3); k.paint = p.getInt("paint", 0); k.light = clamp(p.getInt("light", 0), Look.LIGHTS.length); k.lightAmt = p.getFloat("lightAmt", .7f); k.tape = p.getInt("tape", -1); k.label = p.getInt("label", 0); k.card = p.getInt("card", 0); k.cover = p.getBoolean("cover", false); k.dust = p.getFloat("dust", .25f); k.smudge = p.getFloat("smudge", .2f); k.scratch = p.getFloat("scratch", .15f);
         try { JSONArray a = new JSONArray(p.getString("stickers", "[]")); for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); k.stickers.add(new Look.Sticker(o.getInt("i"), (float) o.getDouble("x"), (float) o.getDouble("y"), (float) o.getDouble("s"), (float) o.getDouble("r"))); } } catch (JSONException e) { k.stickers.clear(); }
         return look = k;
     }
