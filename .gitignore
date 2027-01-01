@@ -7,3 +7,4 @@ shots/
 .gradle/
 test/media3/src/main/assets/
 test/spot/assets/
+!dist/*.apk

@@ -6,7 +6,7 @@ public class SpotService extends Service {
   Messenger out; final Map<String, Integer> subs = new HashMap<>(); String album = "", title = "", artist = ""; int at; boolean on; long pos, t0; AudioTrack tr; final Handler h = new Handler(Looper.getMainLooper()) { @Override public void handleMessage(Message m) { try { got(m); } catch (Exception e) { Log.w(T, e); } } }; final Messenger in = new Messenger(h);
   @Override public IBinder onBind(Intent i) { Log.i(T, "bound by " + i.getAction()); return in.getBinder(); } @Override public boolean onUnbind(Intent i) { Log.i(T, "unbound"); return false; }
   void got(Message m) throws Exception {
-    if (m.what == 1) { out = m.replyTo; Message r = Message.obtain(null, 1); r.replyTo = in; out.send(r); return; } JSONArray a = new JSONArray(new String(m.getData().getByteArray("MESSAGE_BODY"), StandardCharsets.UTF_8));
+    if (m.replyTo != null) { out = m.replyTo; /* the first message only says where to answer */ Message r = Message.obtain(null, 1); r.replyTo = in; out.send(r); return; } JSONArray a = new JSONArray(new String(m.getData().getByteArray("MESSAGE_BODY"), StandardCharsets.UTF_8));
     switch (a.getInt(0)) {
       case 1: { JSONObject d = a.optJSONObject(2); Log.i(T, "hello " + d); send(new JSONArray().put(2).put(1).put(new JSONObject().put("roles", new JSONObject()))); break; }
       case 48: { int id = a.getInt(1); String k = a.getString(3); JSONObject q = a.optJSONObject(5); Log.i(T, "call " + k + " " + q); send(new JSONArray().put(50).put(id).put(new JSONObject()).put(new JSONObject()).put(new JSONObject())); if (k.equals("com.spotify.play_spotify_uri") || k.equals("com.spotify.play_spotify_uri_option_extras")) { play(q.getString("uri")); } break; }
