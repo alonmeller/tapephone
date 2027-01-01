@@ -11,6 +11,11 @@ import android.util.Base64;
 import com.spotify.android.appremote.api.ConnectionParams;
 import com.spotify.android.appremote.api.Connector;
 import com.spotify.android.appremote.api.SpotifyAppRemote;
+import com.spotify.android.appremote.api.error.AuthenticationFailedException;
+import com.spotify.android.appremote.api.error.CouldNotFindSpotifyApp;
+import com.spotify.android.appremote.api.error.NotLoggedInException;
+import com.spotify.android.appremote.api.error.OfflineModeException;
+import com.spotify.android.appremote.api.error.UserNotAuthorizedException;
 import com.spotify.protocol.mappers.gson.GsonMapper;
 import com.spotify.protocol.types.PlayerState;
 import java.io.ByteArrayOutputStream;
@@ -39,7 +44,7 @@ import org.json.JSONObject;
 final class Spot {
     private Spot() {} static final String BACK = "tapephone://spotify"; private static final String AUTH = "https://accounts.spotify.com/authorize", TOKEN = "https://accounts.spotify.com/api/token", API = "https://api.spotify.com/v1/", SCOPE = "app-remote-control streaming";
     private static final ExecutorService io = Executors.newSingleThreadExecutor(); private static final Handler ui = new Handler(Looper.getMainLooper());
-    interface Done { void got(boolean ok, String why); } private static SharedPreferences p(Context c) { return Store.get(c).p; }
+    interface Done { void got(boolean ok, String why); } /** Kept apart, so that no backup takes the sign-in along. */ private static SharedPreferences p(Context c) { return c.getApplicationContext().getSharedPreferences("spot", 0); }
     static String id(Context c) { return p(c).getString("spot.id", ""); } static boolean ready(Context c) { return !id(c).isEmpty() && !p(c).getString("spot.keep", "").isEmpty(); }
     static void forget(Context c) { cut(); SharedPreferences.Editor e = p(c).edit(); for (String k : p(c).getAll().keySet()) if (k.startsWith("spot.")) e.remove(k); e.apply(); }
     /** The mark of the key that signed this app, as Spotify's form wants it. */
@@ -90,12 +95,15 @@ final class Spot {
         final Context c = x.getApplicationContext(); wait = d; want = ""; tie(c, null); // wakes Spotify while the album is looked up
         io.execute(() -> { String u = null, e = null; try { u = find(c, a, alt, song); if (u == null) e = "not found there"; } catch (IOException | JSONException z) { e = String.valueOf(z.getMessage()); } final String uri = u, why = e; ui.post(() -> { if (wait != d) return; if (uri == null) { end(false, why); return; } Diary.add("found " + uri); want = uri; tie(c, () -> go(c, uri)); }); });
     }
-    private static Runnable next;
+    private static Runnable next; private static int trouble;
+    /** Does the remote really work? Tells what to do about it when not, as a text; 0 when all is well. */
+    static void check(Context x, Consumer<Integer> done) { final Context c = x.getApplicationContext(); cut(); final Done d = (ok, why) -> done.accept(ok ? 0 : trouble == 0 ? R.string.spot_other : trouble); wait = d; want = ""; tie(c, () -> { if (wait == d) end(true, ""); }); ui.postDelayed(() -> { if (wait == d) { trouble = R.string.spot_other; end(false, "no answer"); } }, 25000); }
+    private static int meaning(Throwable t) { return t instanceof CouldNotFindSpotifyApp ? R.string.spot_absent : t instanceof NotLoggedInException ? R.string.spot_out : t instanceof OfflineModeException ? R.string.spot_offline : t instanceof AuthenticationFailedException || t instanceof UserNotAuthorizedException ? R.string.spot_unknown : R.string.spot_other; }
     private static void tie(Context c, Runnable then) {
         ui.removeCallbacks(off); if (then != null) next = then; if (remote != null && remote.isConnected()) { Runnable r = next; next = null; if (r != null) r.run(); return; } if (tying) return; tying = true;
         try { SpotifyAppRemote.connect(c, new ConnectionParams.Builder(id(c)).setRedirectUri(BACK).showAuthView(false).setJsonMapper(GsonMapper.create()).build(), new Connector.ConnectionListener() {
-            @Override public void onConnected(SpotifyAppRemote r) { tying = false; remote = r; Diary.add("tied to Spotify"); r.getPlayerApi().subscribeToPlayerState().setEventCallback(s -> heard(c, s)); Runnable q = next; next = null; if (q != null) q.run(); }
-            @Override public void onFailure(Throwable t) { boolean was = tying; tying = false; remote = null; Diary.add("Spotify: " + t.getClass().getSimpleName() + " " + t.getMessage()); if (was || next != null) { next = null; end(false, t.getClass().getSimpleName()); } }
+            @Override public void onConnected(SpotifyAppRemote r) { tying = false; remote = r; trouble = 0; Diary.add("tied to Spotify"); r.getPlayerApi().subscribeToPlayerState().setEventCallback(s -> heard(c, s)); Runnable q = next; next = null; if (q != null) q.run(); }
+            @Override public void onFailure(Throwable t) { boolean was = tying; tying = false; remote = null; trouble = meaning(t); Diary.add("Spotify: " + t.getClass().getSimpleName() + " " + t.getMessage()); if (t instanceof UserNotAuthorizedException || t instanceof AuthenticationFailedException) p(c).edit().remove("spot.keep").apply(); /* connect again */ if (was || next != null) { next = null; end(false, t.getClass().getSimpleName()); } }
         }); } catch (RuntimeException e) { tying = false; next = null; end(false, String.valueOf(e.getMessage())); }
     }
     private static void go(Context c, String uri) { SpotifyAppRemote r = remote; if (r == null) { end(false, "gone"); return; } r.getPlayerApi().setShuffle(false); r.getPlayerApi().setRepeat(0); r.getPlayerApi().play(uri).setErrorCallback(t -> { Diary.add("Spotify refused: " + t.getMessage()); end(false, String.valueOf(t.getMessage())); }); }

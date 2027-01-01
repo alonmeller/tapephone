@@ -31,7 +31,7 @@ def player(): return [l for l in sh("logcat", "-d", "-s", "FakePlayer:I").splitl
 def size(): return [int(v) for v in re.findall(r"\d+", sh("shell", "wm", "size"))[-2:]]
 SW, SH = size()
 def swipe(x1, y1, x2, y2, ms): sh("shell", "input", "swipe", str(int(x1)), str(int(y1)), str(int(x2)), str(int(y2)), str(ms))
-def pref(k): m = re.search(rf'name="{k}"[^>]*?(?:value="([^"]*)"|>([^<]*)<)', sh("shell", "cat", f"/data/data/{PK}/shared_prefs/tapephone.xml")); return None if m is None else m.group(1) or m.group(2)
+def pref(k, f="tapephone"): m = re.search(rf'name="{k}"[^>]*?(?:value="([^"]*)"|>([^<]*)<)', sh("shell", "cat", f"/data/data/{PK}/shared_prefs/{f}.xml")); return None if m is None else m.group(1) or m.group(2)
 TABS = ("טייפ", "קסטה", "צבע", "אור", "מדבקות", "זכוכית", "כרטיס", "עוד")
 def tab(t):
     """Opens one of the tape tabs, pulling the strip sideways when it is out of sight."""

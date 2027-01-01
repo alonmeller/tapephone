@@ -19,6 +19,14 @@ jobs:
           gradle -p test/media3 assembleDebug --no-daemon -q && cp test/media3/build/outputs/apk/debug/*.apk fakemusic.apk && ls -la fakemusic.apk
       - uses: actions/upload-artifact@v4
         with: { name: fakemusic, path: fakemusic.apk }
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The installer on a real Mac, without a phone
+        run: |
+          export TAPE_RAW=file://$PWD TAPE_WAIT=6; if [ ! -f dist/Tapephone-full.apk ]; then mkdir -p dist; head -c 1000 /dev/zero > dist/Tapephone-full.apk; S=$(shasum -a 256 dist/Tapephone-full.apk | cut -d' ' -f1); sed -i '' "s/^  SUM=.*/  SUM=$S/" install.sh; fi
+          cat install.sh | /bin/bash > out.txt 2>&1 || true; cat out.txt; grep -q "שלב 2" out.txt && grep -q "לא מצאתי טלפון" out.txt; ls "$TMPDIR" | head
   phone:
     needs: player
     runs-on: ubuntu-latest
@@ -57,6 +65,12 @@ jobs:
         run: tools/start_phone.sh
       - name: Try the app
         run: export PATH=$PATH:$ANDROID_HOME/platform-tools; if [ "${{ matrix.edition }}" = spot ]; then python3 tools/spot_test.py; else python3 tools/music_test.py ${{ matrix.edition }}; fi
+      - name: Try the installer that is meant for the Mac
+        if: always() && matrix.edition == 'full'
+        run: |
+          export PATH=$PATH:$ANDROID_HOME/platform-tools; P=com.alonmeller.tapephone; mkdir -p shots; adb uninstall $P; adb shell am force-stop com.example.fakemusic
+          cat install.sh | TAPE_APK=$PWD/tapephone.apk bash | tee shots/installer.txt; sleep 6
+          adb shell settings get secure enabled_notification_listeners | tee -a shots/installer.txt | grep -q $P/ && adb shell appops get $P SYSTEM_ALERT_WINDOW | tee -a shots/installer.txt | grep -q allow && adb shell dumpsys activity activities | grep -m1 -i resumedActivity | tee -a shots/installer.txt | grep -q $P && echo "installer: all set" | tee -a shots/installer.txt
       - name: Keep the pictures
         if: always()
         run: |

@@ -6,7 +6,7 @@
 # on top while a music app starts, opens it, and deletes the temporary folder. Nothing stays on the Mac and nothing else on the phone is touched.
 main() {
   set -u
-  PK=com.alonmeller.tapephone; RAW=https://raw.githubusercontent.com/alonmeller/tapephone/main
+  PK=com.alonmeller.tapephone; RAW=${TAPE_RAW:-https://raw.githubusercontent.com/alonmeller/tapephone/main}
   SUM=__SUM__
   T=$(mktemp -d); MINE=; done_() { [ -n "$MINE" ] && "$MINE" kill-server > /dev/null 2>&1 < /dev/null; rm -rf "$T"; }; trap done_ EXIT
   say() { printf '\n  %s\n' "$*"; }; stop() { say "$@"; exit 1; }

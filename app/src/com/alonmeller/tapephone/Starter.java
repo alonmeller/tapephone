@@ -77,7 +77,7 @@ final class Starter implements MediaHub.Listener {
     private final Runnable miss = this::missed; private int patience;
     private void missed() { Track t = hub.track(); if (t.pkg.equals(pkg) && t.playing() && !t.sure && patience++ < 3) { h.postDelayed(miss, 2500); return; } /* it is loading */ Diary.add(way + ": nothing"); learn(way, false); next(); }
     private void next() {
-        h.removeCallbacks(miss); if (!quiet()) return; if (left.isEmpty()) { spent(); return; } MediaController m = hub.of(pkg); if (m == null) { Diary.add("session gone"); spent(); return; }
+        h.removeCallbacks(miss); if (!quiet()) return; if (way.equals("song")) Reel.cut(); /* that way led nowhere: nobody keeps the order any more */ if (left.isEmpty()) { spent(); return; } MediaController m = hub.of(pkg); if (m == null) { Diary.add("session gone"); spent(); return; }
         if (left.get(0).equals("song") && songs == null && waits++ < 14) { h.postDelayed(this::next, 200); return; } way = left.remove(0); if (way.equals("song") && (songs == null || songs.isEmpty())) { Diary.add("song: no list"); next(); return; }
         mark(); askedAt = time(); Diary.add("ask: " + way); ask(m, way); h.postDelayed(miss, way.equals("search") ? 3600 : 2800);
     }
@@ -86,7 +86,7 @@ final class Starter implements MediaHub.Listener {
             switch (w) { case "album": t.playFromMediaId(String.valueOf(album.id), null); break; case "song": Reel.wind(c, pkg, album, songs).play(0); break; default: t.playFromSearch(words(), details()); } } catch (RuntimeException e) { Log.w("Tapephone", "ask", e); }
     }
     /** Every quiet way was tried. What plays by now is better than nothing. */
-    private void spent() { if (way.equals("search")) Reel.cut(); if (state == ASKING) loud(); else if (hub.track().playing() && hub.track().sure && hub.track().pkg.equals(pkg)) hit(); }
+    private void spent() { if (state == ASKING) loud(); else if (hub.track().playing() && hub.track().sure && hub.track().pkg.equals(pkg)) hit(); }
 
     // ---- with the app open -------------------------------------------------------------
     private void loud() { if (over || state != ASKING) return; if (judge(hub.track()) == RIGHT) { hit(); return; } h.removeCallbacksAndMessages(null); to(NEEDED); }

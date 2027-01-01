@@ -2,7 +2,7 @@
 """The full edition on a virtual phone: every screen and key with a pretend player. Fails on any crash."""
 from phone import *
 
-boot("tapephone.apk", "fake.apk")
+boot("tapephone.apk", "fake.apk"); over("deny") # a test installation is given every permission
 # 1. first run, before access is given
 sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(9); shot("first_run"); r = dump(); check(find(text="לחבר את המוזיקה", r=r) is not None, "setup card is shown before access")
 sh("shell", "cmd", "notification", "allow_listener", f"{PK}/{PK}.TapeListener"); time.sleep(1); fake(); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(5); shot("shop_step2"); check(find(desc="לתת את האישור") is not None, "then the permission to stay on top"); over("allow"); sh("shell", "am", "start", "-n", f"{PK}/.BenchActivity"); sh("shell", "input", "keyevent", "HOME"); time.sleep(1); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(3); shot("shop_step3")
