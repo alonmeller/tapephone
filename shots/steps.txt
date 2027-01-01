@@ -1,0 +1,54 @@
+15 Physical size: 1080x2400 Physical density: 420 he-IL
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 74 ms
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 117 ms
+apps ['com.google.android.apps.youtube.music', 'com.android.musicfx', 'com.google.android.youtube']
+PASS setup card is shown before access
+PASS add button exists
+pin button [29, 2190, 402, 2316]
+widget parts {'הקודם': [117, 818, 322, 972], 'ניגון': [330, 818, 535, 972], 'השהיה': [543, 818, 748, 972], 'הבא': [755, 818, 960, 972], 'התא הנסתר': [250, 720, 828, 780], 'מסך מלא': [891, 704, 983, 796], 'שולחן העיצוב': [109, 721, 225, 779]}
+PASS widget is on the home screen with all its keys
+PASS next key reaches the player
+PASS pause key reaches the player
+PASS play key reaches the player
+PASS touching the bar seeks
+PASS touching a song on the card plays it
+PASS play wakes a closed player
+crash lines []
+our warnings
+
+PASS no crash
+Applications Memory Usage (in Kilobytes):
+Uptime: 533691 Realtime: 533691
+
+** MEMINFO in pid 5547 [com.alonmeller.tapephone] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    38664    38616        0        0    42664    54628    43578     6405
+  Dalvik Heap     1206     1096        0        0     8892     4788     2394     2394
+ Dalvik Other     1152      912        0        0     2080                           
+        Stack      904      904        0        0      908                           
+       Ashmem     8031     4224        0        0    15152                           
+    Other dev       25        0       24        0      280                           
+     .so mmap     3366      192      204        0    43416                           
+    .jar mmap     1305        0        0        0    37960                           
+    .apk mmap      411        0      288        0     1912                           
+    .dex mmap        9        0        0        0      860                           
+    .oat mmap      410        0        0        0    12460                           
+    .art mmap     1009      564        0        0    29536                           
+   Other mmap      154        4        0        0     1328                           
+      Unknown      779      776        0        0     1636                           
+        TOTAL    57425    47288      516        0   199084    59416    45972     8799
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                 
+RESULT all passed
