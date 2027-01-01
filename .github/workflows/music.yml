@@ -29,6 +29,7 @@ jobs:
           - { edition: full, api: 33, size: 1080x2400, dpi: 420 }
           - { edition: full, api: 36, size: 1440x3120, dpi: 560 }
           - { edition: light, api: 35, size: 1080x2340, dpi: 450 }
+          - { edition: spot, api: 34, size: 1080x2340, dpi: 420 }
     timeout-minutes: 45
     permissions: { contents: write }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
@@ -49,18 +50,13 @@ jobs:
           C=$ANDROID_AVD_HOME/phone.avd/config.ini; S=${{ matrix.size }}; sed -i '/^hw.lcd/d; /^skin/d; /^showDeviceFrame/d' $C
           printf 'hw.lcd.width=%s\nhw.lcd.height=%s\nhw.lcd.density=%s\nskin.name=%s\nskin.path=%s\n' "${S%x*}" "${S#*x}" "${{ matrix.dpi }}" "$S" "$S" >> $C
       - name: Build
-        run: export TAPE_CATALOG=http://127.0.0.1:8099/ TAPE_APPLE=com.example.fakemusic; if [ "${{ matrix.edition }}" = light ]; then export TAPE_LIGHT=1; fi; python3 tools/build.py app tapephone.apk
-      - name: Start the phone
         run: |
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 4096 > emulator.log 2>&1 &
-          export PATH=$PATH:$ANDROID_HOME/platform-tools
-          adb wait-for-device && timeout 400 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
-          adb root && sleep 3 && adb wait-for-device
-          adb shell "setprop persist.sys.locale he-IL; stop; sleep 2; start"
-          sleep 20; timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'; sleep 45
-          adb shell input keyevent 82; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
+          export TAPE_CATALOG=http://127.0.0.1:8099/ TAPE_APPLE=com.example.fakemusic; if [ "${{ matrix.edition }}" != full ]; then export TAPE_LIGHT=1; fi
+          if [ "${{ matrix.edition }}" = spot ]; then export TAPE_SPOTIFY=com.example.fakespot; mkdir -p test/spot/assets; cp test/catalog/sample.json test/spot/assets/; python3 tools/build.py test/spot fakespot.apk; fi; python3 tools/build.py app tapephone.apk
+      - name: Start the phone
+        run: tools/start_phone.sh
       - name: Try the app
-        run: export PATH=$PATH:$ANDROID_HOME/platform-tools; python3 tools/music_test.py ${{ matrix.edition }}
+        run: export PATH=$PATH:$ANDROID_HOME/platform-tools; if [ "${{ matrix.edition }}" = spot ]; then python3 tools/spot_test.py; else python3 tools/music_test.py ${{ matrix.edition }}; fi
       - name: Keep the pictures
         if: always()
         run: |
@@ -71,6 +67,6 @@ jobs:
               try: Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=85); os.remove(f)
               except Exception as e: print(f, e)
           P
-          tail -c 20000 emulator.log > shots/emulator.txt; B=phone-shots-music-${{ matrix.edition }}-${{ matrix.api }}; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b $B && git add -A
+          mkdir -p shots; tail -c 20000 emulator.log > shots/emulator.txt; B=phone-shots-music-${{ matrix.edition }}-${{ matrix.api }}; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b $B && git add -A
           git -c user.name=phone -c user.email=phone@users.noreply.github.com commit -q -m "צילומים מהטלפון הווירטואלי"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" $B

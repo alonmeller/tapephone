@@ -38,6 +38,6 @@ final class Reel implements MediaHub.Listener {
         if (is(t)) seen = true; else if (!seen) { if (n - askedAt > 12000) cut(); else h.postDelayed(look, 400); return; }
         else if (t.playing()) { if (near) skip(true); else { Diary.add("another song was chosen in the app"); cut(); } return; } // the song ended and the app went its own way, or the owner chose something else there
         long left = t.dur > 0 ? t.dur - t.position() : Long.MAX_VALUE; near = left < 2500;
-        if (t.playing()) { if (left <= 350) skip(true); else h.postDelayed(look, Math.max(60, Math.min(left - 300, 5000))); } else if (left <= 1200 && n - hub.pausedAt > 2500) skip(true);
+        if (t.playing()) { if (left <= 500) skip(true); else h.postDelayed(look, Math.max(60, Math.min(left - 450, 5000))); } else if (left <= 1200 && n - hub.pausedAt > 2500) skip(true);
     }
 }

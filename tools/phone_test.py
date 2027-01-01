@@ -5,7 +5,7 @@ from phone import *
 boot("tapephone.apk", "fake.apk")
 # 1. first run, before access is given
 sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(9); shot("first_run"); r = dump(); check(find(text="לחבר את המוזיקה", r=r) is not None, "setup card is shown before access")
-sh("shell", "cmd", "notification", "allow_listener", f"{PK}/{PK}.TapeListener"); time.sleep(1); fake(); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(5); shot("shop_step2")
+sh("shell", "cmd", "notification", "allow_listener", f"{PK}/{PK}.TapeListener"); time.sleep(1); fake(); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(5); shot("shop_step2"); check(find(desc="לתת את האישור") is not None, "then the permission to stay on top"); over("allow"); sh("shell", "am", "start", "-n", f"{PK}/.BenchActivity"); sh("shell", "input", "keyevent", "HOME"); time.sleep(1); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(3); shot("shop_step3")
 # 2. put the widget on the home screen with the app's own button
 pin()
 r = home(); time.sleep(2); shot("home_widget"); k = parts(r); check(all(k.values()), "widget is on the home screen with all its keys")
@@ -44,12 +44,12 @@ b = find(desc="חיפוש"); b and tap(b); time.sleep(1.5); sh("shell", "input",
 if l:
     for _ in range(3): swipe(SW * .5, SH * .8, SW * .5, SH * .35, 300); time.sleep(1.2)
     time.sleep(1.5); shot("shelf_lower"); l = albums() or l; check(not any("Single" in x[1] or "Remaster" in x[1] or "Edition" in x[1] for x in l), "one sleeve per album, no singles")
-    # a music app that ignores quiet requests is opened, and the Walkman comes back when the music starts
+    # a music app that ignores quiet requests is opened behind the Walkman
     sh("shell", "am", "force-stop", "com.example.fakeplayer"); fake(deaf=True); sh("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(2); l = albums() or l; c = len(player())
-    tap(l[-1][0]); opened = wait(lambda: any("opened by name" in x for x in player()[c:]), 16); check(opened, "a deaf music app is opened on the album"); time.sleep(.9); shot("player_open"); check(pinned(), "the Walkman waits in a small window"); check(wait(lambda: front() == "FullActivity", 9), "the Walkman comes back when the music starts"); time.sleep(1.5); shot("walk_back"); say(*player()[c:][:5])
-    # somebody who looks for the album longer than the ten seconds Android gives
-    press(*KEY["eject"]); time.sleep(3); shot("shelf_third"); fake(deaf=True, slow=15000); sh("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(2); l = albums(); c = len(player())
-    if l: tap(l[0][0]); wait(lambda: any("opened by name" in x for x in player()[c:]), 16); time.sleep(4); shot("small_waits"); back = wait(lambda: front() == "FullActivity" and not pinned(), 20); say("INFO", "the Walkman", "comes back by itself" if back else "does not come back by itself", "after a long search"); shot("walk_back_late")
+    tap(l[-1][0]); opened = wait(lambda: any("opened by name" in x for x in player()[c:]), 16); check(opened, "a deaf music app is opened on the album"); time.sleep(.9); shot("player_open"); check(wait(lambda: front() == "FullActivity" and not pinned(), 12), "the Walkman is in front when the music starts"); time.sleep(1.5); shot("walk_back"); say(*player()[c:][:5])
+    # without the permission to stay on top: a note, then the app in view while the Walkman waits in a small window, also for longer than Android's ten seconds
+    press(*KEY["eject"]); time.sleep(3); shot("shelf_third"); over("deny"); fake(deaf=True, slow=15000); sh("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(2); l = albums(); c = len(player())
+    if l: tap(l[0][0]); check(wait(lambda: find(desc="לפתוח את Fake player הפעם") is not None, 20), "a note asks before the music app is shown"); shot("note_over"); b = find(desc="לפתוח את Fake player הפעם"); b and tap(b); wait(lambda: any("opened by name" in x for x in player()[c:]), 16); time.sleep(4); shot("small_waits"); check(pinned(), "the Walkman waits in a small window"); back = wait(lambda: front() == "FullActivity" and not pinned(), 20); say("INFO", "the Walkman", "comes back by itself" if back else "does not come back by itself", "after a long search"); shot("walk_back_late"); over("allow")
     sh("shell", "am", "force-stop", "com.example.fakeplayer"); fake(); say("vibrations " + " | ".join(x.strip()[:200] for x in sh("shell", "dumpsys", "vibrator_manager").splitlines() if PK in x)[-900:])
 # 4. the bench, tab by tab
 sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(2); b = find(desc="חזרה לאומנים"); b and tap(b); time.sleep(1.5); b = find(desc="לסגור את החיפוש"); b and tap(b); time.sleep(1); b = find(desc="שולחן העיצוב"); check(b is not None, "the workbench opens from the shop"); b and tap(b); time.sleep(5)

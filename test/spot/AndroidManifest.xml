@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.fakespot" android:versionCode="1" android:versionName="1">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <application android:label="Fake spot" android:icon="@android:drawable/ic_media_play" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+    <activity android:name=".OpenActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity>
+    <service android:name=".SpotService" android:exported="true" android:foregroundServiceType="mediaPlayback"><intent-filter><action android:name="com.spotify.mobile.appprotocol.action.BIND_PROTOCOL_SERVICE" /></intent-filter></service>
+  </application>
+</manifest>

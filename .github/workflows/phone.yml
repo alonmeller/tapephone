@@ -1,6 +1,6 @@
 name: Phone test
 on:
-  push: { branches: [main] }
+  push: { branches: [main, try] }
   workflow_dispatch:
 jobs:
   phone:
@@ -34,15 +34,7 @@ jobs:
         run: |
           mkdir -p build && export TAPE_CATALOG=http://127.0.0.1:8099/ && if [ "${{ matrix.edition }}" = light ]; then TAPE_LIGHT=1 python3 tools/build.py app tapephone-light.apk; else python3 tools/build.py app tapephone.apk; fi && python3 tools/build.py test/fake fake.apk
       - name: Start the phone
-        run: |
-          ls $ANDROID_AVD_HOME
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 4096 > emulator.log 2>&1 &
-          export PATH=$PATH:$ANDROID_HOME/platform-tools
-          adb wait-for-device && timeout 400 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
-          adb root && sleep 3 && adb wait-for-device
-          adb shell "setprop persist.sys.locale he-IL; stop; sleep 2; start"
-          sleep 20; timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'; sleep 45
-          adb shell input keyevent 82; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
+        run: tools/start_phone.sh
       - name: Try the app
         run: export PATH=$PATH:$ANDROID_HOME/platform-tools; python3 tools/${{ matrix.edition == 'light' && 'light_test' || 'phone_test' }}.py
       - name: Keep the pictures
@@ -56,6 +48,6 @@ jobs:
               try: Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=87); os.remove(f)
               except Exception as e: print(f, e)
           P
-          tail -c 20000 emulator.log > shots/emulator.txt; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b phone-shots-${{ matrix.edition }}-${{ matrix.api }} && git add -A
+          mkdir -p shots; tail -c 20000 emulator.log > shots/emulator.txt; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b phone-shots-${{ matrix.edition }}-${{ matrix.api }} && git add -A
           git -c user.name=phone -c user.email=phone@users.noreply.github.com commit -q -m "צילומים מהטלפון הווירטואלי"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phone-shots-${{ matrix.edition }}-${{ matrix.api }}

@@ -101,6 +101,7 @@ def jump(at, name):
         if card(name): return True
         swipe(SW * .5, SH * .72, SW * .5, SH * .42, 500); time.sleep(.7)
     return False
+def over(v): sh("shell", "appops", "set", PK, "SYSTEM_ALERT_WINDOW", v)
 def into(a, tag):
     """Takes an album off the shelf while the camera runs, and waits until the player is asked for it."""
     c = len(player()); rec = subprocess.Popen(["adb", "shell", f"sleep .7; input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}"]); burst(tag, 24); rec.wait(timeout=60); got = wait(lambda: any("asked for" in x for x in player()[c:]), 10); say(*player()[c:][:3]); return got

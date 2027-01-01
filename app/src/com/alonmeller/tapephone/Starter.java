@@ -46,10 +46,12 @@ final class Starter implements MediaHub.Listener {
     private Bundle details() { Bundle b = new Bundle(); b.putString(MediaStore.EXTRA_MEDIA_FOCUS, MediaStore.Audio.Albums.ENTRY_CONTENT_TYPE); b.putString(MediaStore.EXTRA_MEDIA_ALBUM, album.title); b.putString(MediaStore.EXTRA_MEDIA_ARTIST, album.artist); b.putString(SearchManager.QUERY, words()); return b; }
 
     // ---- what this phone has taught us --------------------------------------------------
-    /** Music apps ignore some requests, each version and account its own. A way that failed here three times rests for a week, or until the app is updated. */
-    private boolean tired(String w) { SharedPreferences p = Store.get(c).p; return p.getInt("miss." + w + "." + pkg, 0) >= 3 && System.currentTimeMillis() - p.getLong("missAt." + w + "." + pkg, 0) < 7L * 86400000; }
+    /** Music apps ignore some requests, each version and account its own. A way that failed here three times rests for a day, or until the app is updated. */
+    private boolean tired(String w) { SharedPreferences p = Store.get(c).p; return p.getInt("miss." + w + "." + pkg, 0) >= 3 && System.currentTimeMillis() - p.getLong("missAt." + w + "." + pkg, 0) < 86400000L; }
     private void learn(String w, boolean ok) { String a = "miss." + w + "." + pkg, b = "missAt." + w + "." + pkg; SharedPreferences p = Store.get(c).p; if (ok) p.edit().remove(a).remove(b).apply(); else p.edit().putInt(a, p.getInt(a, 0) + 1).putLong(b, System.currentTimeMillis()).apply(); }
-    private String version = "?"; private void fresh() { try { PackageInfo i = c.getPackageManager().getPackageInfo(pkg, 0); version = i.versionName; SharedPreferences p = Store.get(c).p; if (p.getLong("ver." + pkg, 0) == i.getLongVersionCode()) return; SharedPreferences.Editor e = p.edit().putLong("ver." + pkg, i.getLongVersionCode()); for (String k : p.getAll().keySet()) if (k.startsWith("miss") && k.endsWith("." + pkg)) e.remove(k); e.apply(); } catch (PackageManager.NameNotFoundException ignored) { } }
+    /** The owner asked to try again: every way gets another chance. */
+    static void forgive(Context c, String pkg) { SharedPreferences p = Store.get(c).p; SharedPreferences.Editor e = p.edit(); for (String k : p.getAll().keySet()) if (k.startsWith("miss") && k.endsWith("." + pkg)) e.remove(k); e.apply(); }
+    private String version = "?"; private void fresh() { try { PackageInfo i = c.getPackageManager().getPackageInfo(pkg, 0); version = i.versionName; SharedPreferences p = Store.get(c).p; if (p.getLong("ver." + pkg, 0) == i.getLongVersionCode()) return; p.edit().putLong("ver." + pkg, i.getLongVersionCode()).apply(); forgive(c, pkg); } catch (PackageManager.NameNotFoundException ignored) { } }
 
     // ---- quietly --------------------------------------------------------------------
     private void begin() {
@@ -70,12 +72,14 @@ final class Starter implements MediaHub.Listener {
     private void poke() {
         try { for (ResolveInfo i : c.getPackageManager().queryBroadcastReceivers(new Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg), 0)) { ActivityInfo a = i.activityInfo; if (a == null || !a.exported || a.permission != null) continue; long n = SystemClock.uptimeMillis(); for (int d : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) c.sendBroadcast(new Intent(Intent.ACTION_MEDIA_BUTTON).setComponent(new ComponentName(pkg, a.name)).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(n, n, d, KeyEvent.KEYCODE_MEDIA_PLAY, 0))); Diary.add("play key to the sleeping app"); return; } } catch (RuntimeException e) { Log.w("Tapephone", "poke", e); }
     }
-    private void ways() { left.clear(); if (pkg.equals(Apps.APPLE) && album.id != 0) { if (!tired("album")) left.add("album"); if (!tired("song")) left.add("song"); } if (!tired("search")) left.add("search"); next(); }
-    private final Runnable miss = this::missed; private void missed() { Diary.add(way + ": nothing"); learn(way, false); next(); }
+    /** Who ignores both numbers ignores us; asking by name is then left to the app itself, which can be opened unseen. */
+    private void ways() { left.clear(); boolean apple = pkg.equals(Apps.APPLE) && album.id != 0, unseen = state == ASKING && apple && FullActivity.over(c) && byName() && !tired("named"); if (apple) { if (!tired("album")) left.add("album"); if (state == ASKING && !tired("song")) left.add("song"); } if (!unseen && !tired("search")) left.add("search"); next(); }
+    private final Runnable miss = this::missed; private int patience;
+    private void missed() { Track t = hub.track(); if (t.pkg.equals(pkg) && t.playing() && !t.sure && patience++ < 3) { h.postDelayed(miss, 2500); return; } /* it is loading */ Diary.add(way + ": nothing"); learn(way, false); next(); }
     private void next() {
         h.removeCallbacks(miss); if (!quiet()) return; if (left.isEmpty()) { spent(); return; } MediaController m = hub.of(pkg); if (m == null) { Diary.add("session gone"); spent(); return; }
         if (left.get(0).equals("song") && songs == null && waits++ < 14) { h.postDelayed(this::next, 200); return; } way = left.remove(0); if (way.equals("song") && (songs == null || songs.isEmpty())) { Diary.add("song: no list"); next(); return; }
-        mark(); askedAt = time(); Diary.add("ask: " + way); ask(m, way); h.postDelayed(miss, way.equals("search") ? 4200 : 3400);
+        mark(); askedAt = time(); Diary.add("ask: " + way); ask(m, way); h.postDelayed(miss, way.equals("search") ? 3600 : 2800);
     }
     private void ask(MediaController m, String w) {
         try { MediaController.TransportControls t = m.getTransportControls(); Bundle b = new Bundle(); b.putInt("android.support.v4.media.session.action.ARGUMENT_SHUFFLE_MODE", 0); t.sendCustomAction("android.support.v4.media.session.action.SET_SHUFFLE_MODE", b); /* a cassette plays in its own order */
@@ -92,9 +96,9 @@ final class Starter implements MediaHub.Listener {
     /** Opens the music app. Call it while a screen of ours is in front. It starts from the app and not from that screen, or it would end up in the small window. */
     void open(boolean behind) {
         if (over) return; openedAt = time(); way = ""; mark(); boolean full = MediaHub.full(c), lone = pkg.equals(Apps.SPOTIFY) || pkg.equals(Apps.YOUTUBE); Intent w;
-        if (behind) { named = byName() && !tired("named"); w = named ? go(name(), app()) : go(app()); if (w == null) { fail(); return; } Diary.add("opened behind" + (named ? ", by name" : "")); to(BEHIND); if (full) h.postDelayed(() -> session(0), named ? 1900 : 700); h.postDelayed(this::late, full ? 15000 : 12000); return; }
-        named = !full && !lone && auto(c) && byName() && !tired("named") && !failed.equals(words()); w = named || (full && pkg.equals(Apps.YTM)) ? go(name(), page(), app()) : go(page(), name(), app()); if (w == null) { fail(); return; } Diary.add("opened in view" + (named ? ", by name" : "")); to(OPEN);
-        if (named) h.postDelayed(this::instead, 7500); else if (!full || lone) tell(); else { h.postDelayed(this::nudge, 1800); h.postDelayed(this::nudge, 4200); } h.postDelayed(() -> { if (!over) { stop(); FullActivity.tidy(); } }, 120000);
+        if (behind) { named = byName() && !tired("named"); w = named ? go(name(), app()) : go(app()); if (w == null) { fail(); return; } Diary.add("opened behind" + (named ? ", by name" : "")); to(BEHIND); if (full) h.postDelayed(() -> session(0), named ? 1900 : 700); h.postDelayed(this::late, full ? 11000 : 12000); return; }
+        named = !lone && (full || auto(c)) && byName() && !tired("named") && !failed.equals(words()); w = named ? go(name(), page(), app()) : go(page(), failed.equals(words()) ? null : name(), app()); if (w == null) { fail(); return; } Diary.add("opened in view" + (named ? ", by name" : "")); to(OPEN);
+        if (named) h.postDelayed(this::instead, 7500); else if (!full || lone || failed.equals(words())) tell(); if (full && !lone) { h.postDelayed(this::nudge, 2600); h.postDelayed(this::nudge, 5000); } h.postDelayed(() -> { if (!over) { stop(); FullActivity.tidy(); } }, 120000);
     }
     /** Behind the Walkman nobody can touch the music app; a long silence means that it needs its owner. */
     private void late() { if (over || state != BEHIND) return; if (judge(hub.track()) != NO) { hit(); return; } if (named) learn("named", false); fail(); }
@@ -105,7 +109,7 @@ final class Starter implements MediaHub.Listener {
     /** Asked to start the album by name, the app stayed silent: show the album itself instead. */
     private void instead() { if (over || state != OPEN || judge(hub.track()) == RIGHT) return; learn("named", false); named = false; insteadAt = time(); go(page(), app()); tell(); }
     private void tell() { android.widget.Toast.makeText(c, c.getString(R.string.touch_album, Apps.label(c, pkg)), android.widget.Toast.LENGTH_LONG).show(); }
-    private void nudge() { if (over || state != OPEN || !hub.running() || judge(hub.track()) == RIGHT) return; MediaController m = hub.of(pkg); if (m != null) { askedAt = time(); ask(m, pkg.equals(Apps.APPLE) && album.id != 0 ? "album" : "search"); } }
+    private void nudge() { if (over || state != OPEN || (named && hub.track().playing()) || !hub.running() || judge(hub.track()) == RIGHT) return; MediaController m = hub.of(pkg); if (m != null) { askedAt = time(); ask(m, pkg.equals(Apps.APPLE) && album.id != 0 ? "album" : "search"); } }
     /** Plays by name. Spotify only opens its search for it. */
     private Intent name() { return Apps.byName().setPackage(pkg).addCategory(Intent.CATEGORY_DEFAULT).putExtras(details()); } private Intent app() { return c.getPackageManager().getLaunchIntentForPackage(pkg); }
     /** The album on the screen of its app: the exact one where the catalogue is shared, else a search for it. Null where there is no such page. */

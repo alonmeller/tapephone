@@ -4,7 +4,7 @@ from phone import *
 
 def opened(c): return [x for x in player()[c:] if "opened by name" in x]
 def quiet(): sh("shell", "cmd", "media_session", "dispatch", "pause"); sh("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); time.sleep(1)
-boot("tapephone-light.apk", "fake.apk")
+boot("tapephone-light.apk", "fake.apk"); over("allow")
 o = sh("shell", "dumpsys", "package", PK); check("NOTIFICATION_LISTENER" not in o and "NotificationListener" not in o, "the app cannot ask for notification access")
 # 1. first run: nothing to set up, the widget is only offered
 catalogue(True); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(9); shot("first_run"); r = dump(); check(find(text="לחבר את המוזיקה", r=r) is None, "asks for no access"); pin(); r = home(); time.sleep(2); shot("home_empty"); k = parts(r); check(all(k.values()), "the widget is on the home screen")
@@ -17,8 +17,8 @@ if l:
     # a player that announces its songs to the whole phone, like Spotify can
     sh("shell", "am", "broadcast", "-a", "com.spotify.music.playbackstatechanged", "--ez", "playing", "true", "--ei", "playbackPosition", "61000"); sh("shell", "am", "broadcast", "-a", "com.spotify.music.metadatachanged", "--es", "track", "Window", "--es", "artist", "Norna", "--es", "album", "Lighthouse", "--ei", "length", "200000", "--ez", "playing", "true"); time.sleep(4.5); shot("walk_announced"); sh("shell", "am", "broadcast", "-a", "com.spotify.music.playbackstatechanged", "--ez", "playing", "false"); time.sleep(5)
     c = len(player()); press(*KEY["eject"]); time.sleep(3.2); check(front() == "MainActivity", "eject goes back to the shelf"); check(any("pause" in x for x in player()[c:]), "eject stops the music"); shot("shelf_again")
-    # 3. an app that stays silent when asked by name is opened itself, within Android's ten seconds
-    fake(slow=40000); quiet(); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(2); l = albums() or l; c = len(player()); tap(l[-1][0]); wait(lambda: opened(c), 16); time.sleep(3); shot("small_waits"); check(wait(lambda: front() == "FullActivity" and not pinned(), 20), "the Walkman comes back after the second try"); time.sleep(1); shot("walk_second")
+    # 3. an app that stays silent when asked by name: a note, and from there the app itself
+    fake(slow=40000); quiet(); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(2); l = albums() or l; c = len(player()); tap(l[-1][0]); wait(lambda: opened(c), 16); time.sleep(3); shot("behind"); check(wait(lambda: find(desc="לפתוח את Fake player") is not None, 24), "a note says that it did not start"); shot("note"); b = find(desc="לפתוח את Fake player"); b and tap(b); time.sleep(2.5); shot("small_waits"); check(wait(lambda: front() == "FullActivity" and not pinned(), 20), "the Walkman comes back after the second try"); time.sleep(1); shot("walk_second")
     # 4. the home screen: the same cassette, and keys that work
     r = home(); time.sleep(2); k = parts(r); shot("home_playing")
     if all(k.values()):
