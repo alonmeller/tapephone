@@ -28,7 +28,7 @@ import java.util.concurrent.Executors;
 
 /** The player on a real screen. Uses the widget's layers, but reels have weight, keys travel and the seek bar can be dragged. */
 final class LiveDeck implements MediaHub.Listener {
-    interface Host { void redraw(); void fullKey(); void openApp(String pkg); void stickersMoved(Look k); void stickerPicked(int i); }
+    interface Host { void redraw(); void fullKey(); void openApp(String pkg); void stickersMoved(Look k); void stickerPicked(int i); /** The music app is gone; put the album on again. */ default void again() { } }
     private static final int PREV = 0, PLAY = 1, PAUSE = 2, NEXT = 3, STRIP = 10, FULL = 11, TAPE = 12, SEEK = 13, APP = 20, CARD = 30;
     /** Everything that changes only when the looks or the size change. */
     private static final class Parts { DeckLayout L; Look k; Bitmap base, glass, strip0, strip1, lamp; final Bitmap[][] key = new Bitmap[4][4]; int icons; LcdArt.Layout lcd; List<String> apps; }
@@ -122,7 +122,7 @@ final class LiveDeck implements MediaHub.Listener {
     boolean loose() { return !cardOn && (down == -2 || down == TAPE); }
     private void act(int f, Track t, Sounds s) {
         switch (f) {
-            case PREV: case NEXT: s.play(s.up); windTill = SystemClock.uptimeMillis() + 520; windBack = f == PREV; s.play(s.wind); hub.skip(f == NEXT); break; case PLAY: case PAUSE: if (t.playing()) s.play(s.up); hub.toggle(); if (!t.alive) ui.postDelayed(() -> { Track n = hub.track(); if (!live || n.alive) return; String k = n.pkg; if (!Apps.has(c, k)) { List<String> a = Apps.shortcuts(c); k = a.isEmpty() ? null : a.get(0); } if (k != null) host.openApp(k); }, 2000); break; case STRIP: s.play(s.drawer); s.tick(); drawerOn = !drawerOn; lcdAt = 0; break; case FULL: s.play(s.up); s.tick(); host.fullKey(); break; case TAPE: if (!MediaHub.allowed(c)) { host.fullKey(); break; } s.play(s.paper); s.tick(); cardOn = true; openCard(-1); break; default: if (f >= APP && f < APP + 4 && f - APP < p.apps.size()) { s.tick(); host.openApp(p.apps.get(f - APP)); }
+            case PREV: case NEXT: s.play(s.up); windTill = SystemClock.uptimeMillis() + 520; windBack = f == PREV; s.play(s.wind); hub.skip(f == NEXT); break; case PLAY: case PAUSE: if (t.playing()) s.play(s.up); hub.toggle(); if (!MediaHub.full(c)) ui.postDelayed(() -> { if (live && !t.playing() && !hub.track().playing() && Starter.current() == null) host.again(); }, 2800); else if (!t.alive) ui.postDelayed(() -> { Track n = hub.track(); if (!live || n.alive) return; String k = n.pkg; if (!Apps.has(c, k)) { List<String> a = Apps.shortcuts(c); k = a.isEmpty() ? null : a.get(0); } if (k != null) host.openApp(k); }, 2000); break; case STRIP: s.play(s.drawer); s.tick(); drawerOn = !drawerOn; lcdAt = 0; break; case FULL: s.play(s.up); s.tick(); host.fullKey(); break; case TAPE: if (!MediaHub.allowed(c)) { host.fullKey(); break; } s.play(s.paper); s.tick(); cardOn = true; openCard(-1); break; default: if (f >= APP && f < APP + 4 && f - APP < p.apps.size()) { s.tick(); host.openApp(p.apps.get(f - APP)); }
         }
     }
     private void cardUp(float x, float y, Sounds s) {

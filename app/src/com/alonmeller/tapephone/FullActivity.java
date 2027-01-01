@@ -38,6 +38,8 @@ public final class FullActivity extends Activity {
     static void front(Context c) { if (shown == null) return; try { c.startActivity(new Intent(c, FullActivity.class).putExtra("back", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP)); } catch (RuntimeException ignored) { } shown.stage.postDelayed(() -> { if (shown == null || !shown.small()) return; try { for (android.app.ActivityManager.AppTask t : ((android.app.ActivityManager) c.getSystemService(ACTIVITY_SERVICE)).getAppTasks()) if (t.getTaskInfo().taskId == shown.getTaskId()) t.moveToFront(); } catch (RuntimeException ignored) { } }, 900); }
     /** While the music app is in front, the Walkman waits as a small window in the corner. */
     private void shrink() { if (stage.scene != WALK || isInMultiWindowMode() || !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) return; try { int w = stage.getWidth(), h = Math.min(stage.getHeight(), (int) (w * 2.38f)); pip = enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder().setAspectRatio(new android.util.Rational(w, h)).build()); } catch (RuntimeException ignored) { } }
+    /** Nobody waits for the small window any more. */
+    static void tidy() { if (shown != null && shown.small()) shown.finish(); }
     private boolean pip; private boolean small() { return isInPictureInPictureMode() || (pip && stage.wide > 0 && stage.getWidth() < stage.wide * .6f); } @Override public void onPictureInPictureModeChanged(boolean in, android.content.res.Configuration k) { super.onPictureInPictureModeChanged(in, k); stage.invalidate(); if (!in) { pip = false; bars(); } }
 
     @Override protected void onCreate(Bundle b) {

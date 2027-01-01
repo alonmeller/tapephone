@@ -64,7 +64,7 @@ final class Starter implements MediaHub.Listener {
     void open(Context from) {
         if (over) return; openedAt = SystemClock.elapsedRealtime(); boolean blind = !MediaHub.full(c); named = blind && !pkg.equals(Apps.SPOTIFY) && !pkg.equals(Apps.YOUTUBE) && auto(c) && !tired("named"); Intent w = named || (!blind && pkg.equals(Apps.YTM)) ? go(from, name(), page(), app()) : go(from, page(), name(), app()); if (w == null) { to(FAILED); stop(); return; } to(OPEN);
         if (named) h.postDelayed(this::instead, 6000); else if (blind || pkg.equals(Apps.SPOTIFY) || pkg.equals(Apps.YOUTUBE)) tell(); else { h.postDelayed(this::nudge, 1800); h.postDelayed(this::nudge, 4200); }
-        h.postDelayed(() -> { if (!over) stop(); }, 180000);
+        h.postDelayed(() -> { if (!over) { stop(); FullActivity.tidy(); } }, 180000);
     }
     /** Without access nobody can ask for an exact album; the owner decides whether the app should start by name, or wait for a touch on the exact one. */
     static boolean auto(Context c) { return Store.get(c).p.getBoolean("auto", true); }

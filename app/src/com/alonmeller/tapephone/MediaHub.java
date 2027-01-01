@@ -107,6 +107,11 @@ public final class MediaHub {
     private Ear ear; private Library.Album in; private String inPkg = ""; private Bitmap inArt; private List<Track.Q> inSongs = Collections.emptyList(); private long inDur, inPos, inFrom, inAt, hope;
     private static final int KEY_PLAY = KeyEvent.KEYCODE_MEDIA_PLAY, KEY_PAUSE = KeyEvent.KEYCODE_MEDIA_PAUSE, KEY_NEXT = KeyEvent.KEYCODE_MEDIA_NEXT, KEY_BACK = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
     /** When the music that sounds now began. */
+    private long heardAt; private boolean deaf;
+    /** True when somebody is likely to answer the play key. */
+    boolean answers() { return ear == null ? track.alive : ear.sound || (!deaf && heardAt > 0 && SystemClock.elapsedRealtime() - heardAt < 1200000); }
+    /** The play key was pressed and nothing happened. */
+    void silent() { if (ear != null && !ear.sound) deaf = true; }
     long soundSince() { return ear != null && ear.sound ? ear.since : 0; } Library.Album inside() { return in; }
     private void load() { try { String s = store.p.getString("in", ""); if (s.isEmpty()) return; org.json.JSONObject o = new org.json.JSONObject(s); in = Library.Album.of(o.getJSONObject("album")); inPkg = o.optString("pkg"); inDur = o.optLong("dur"); inPos = o.optLong("pos"); songs(o.optJSONArray("songs")); final Library.Album a = in; if (track.art != null && Starter.same(track.album, a.title)) inArt = track.art; else Covers.get(c).want(a, b -> { if (in == a && b != null) { inArt = small(b); light(); } }); } catch (org.json.JSONException e) { in = null; } }
     private void songs(org.json.JSONArray a) { List<Track.Q> r = new ArrayList<>(); if (a != null) for (int i = 0; i < a.length(); i++) { String[] q = a.optString(i).split("\n", 2); r.add(new Track.Q(q[0], q.length > 1 ? q[1] : "", -1)); } inSongs = r; }
@@ -120,7 +125,7 @@ public final class MediaHub {
     }
     private final Runnable lost = this::light;
     private void light() {
-        if (ear == null) return; long n = SystemClock.elapsedRealtime(); Track was = track, t = new Track(); boolean told = !ear.title.isEmpty() && ear.saidAt > inAt && (ear.says || (in == null && !ear.sound)), on = ear.sound || n < hope; h.removeCallbacks(lost); if (!ear.sound && n < hope) h.postDelayed(lost, hope - n + 20); t.sure = ear.sound; t.queueId = -2;
+        if (ear == null) return; long n = SystemClock.elapsedRealtime(); Track was = track, t = new Track(); boolean told = !ear.title.isEmpty() && ear.saidAt > inAt && (ear.says || (in == null && !ear.sound)), on = ear.sound || n < hope; h.removeCallbacks(lost); if (!ear.sound && n < hope) h.postDelayed(lost, hope - n + 20); if (ear.sound) { heardAt = n; deaf = false; } t.sure = ear.sound; t.queueId = -2;
         if (on && inFrom == 0 && in != null) inFrom = n; else if (!on && inFrom > 0) { inPos += n - inFrom; inFrom = 0; keep(); }
         if (told) { t.pkg = ear.pkg.isEmpty() ? inPkg : ear.pkg; t.title = ear.title; t.artist = ear.artist; t.album = ear.album; t.dur = ear.dur; t.pos = ear.pos; t.posAt = ear.posAt; t.art = in != null && Starter.same(ear.album, in.title) ? inArt : null; t.alive = true; if (in != null && Starter.same(ear.album, in.title)) { t.queue = inSongs; t.queueId = -1; } }
         else if (in != null) { t.pkg = inPkg; t.title = t.album = in.title; t.artist = in.artist; t.art = inArt; t.dur = inDur; t.pos = Math.min(inDur, played()); t.posAt = n; t.queue = inSongs; t.alive = true; }
