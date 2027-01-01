@@ -29,7 +29,7 @@ final class Starter implements MediaHub.Listener {
     private static Starter now; static Starter current() { return now; }
     static Starter play(Context c, Library.Album a, String pkg, Note n) { if (now != null) now.stop(); now = new Starter(c.getApplicationContext(), a, pkg, n); now.begin(); return now; }
 
-    private final Context c; final Library.Album album; final String pkg; private Note note; private final MediaHub hub; private final Handler h = new Handler(Looper.getMainLooper()); private final String before; private final boolean wasPlaying; int state = ASKING; private MediaBrowser wire; private long askedAt, openedAt; private int asks; private boolean over;
+    private final Context c; final Library.Album album; final String pkg; private Note note; private final MediaHub hub; private final Handler h = new Handler(Looper.getMainLooper()); private final String before; private final boolean wasPlaying; int state = ASKING; private MediaBrowser wire; private long askedAt, openedAt; private int asks; private boolean over, named;
     private Starter(Context c, Library.Album a, String pkg, Note n) { this.c = c; album = a; this.pkg = pkg; note = n; hub = MediaHub.get(c); Track t = hub.track(); before = t.songKey(); wasPlaying = t.playing(); }
     void note(Note n) { note = n; } void stop() { over = true; h.removeCallbacksAndMessages(null); hub.forget(this); drop(); if (now == this) now = null; }
     private void drop() { if (wire != null) { try { wire.disconnect(); } catch (RuntimeException ignored) { } wire = null; } }
@@ -37,10 +37,15 @@ final class Starter implements MediaHub.Listener {
     String words() { return album.title + (album.artist.isEmpty() ? "" : " " + album.artist); }
     Bundle details() { Bundle b = new Bundle(); b.putString(MediaStore.EXTRA_MEDIA_FOCUS, MediaStore.Audio.Albums.ENTRY_CONTENT_TYPE); b.putString(MediaStore.EXTRA_MEDIA_ALBUM, album.title); b.putString(MediaStore.EXTRA_MEDIA_ARTIST, album.artist); b.putString(SearchManager.QUERY, words()); return b; }
 
+    // ---- what this phone has taught us --------------------------------------------------
+    /** Music apps ignore some requests, each version and account its own. A way that failed here rests for a week. */
+    private boolean tired(String way) { android.content.SharedPreferences p = Store.get(c).p; return p.getInt("miss." + way + "." + pkg, 0) >= 3 && System.currentTimeMillis() - p.getLong("missAt." + way + "." + pkg, 0) < 7L * 86400000; }
+    private void learn(String way, boolean ok) { String a = "miss." + way + "." + pkg, b = "missAt." + way + "." + pkg; android.content.SharedPreferences p = Store.get(c).p; if (ok) p.edit().remove(a).remove(b).apply(); else p.edit().putInt(a, p.getInt(a, 0) + 1).putLong(b, System.currentTimeMillis()).apply(); }
+
     // ---- quietly --------------------------------------------------------------------
     private void begin() {
-        hub.listen(this); if (!hub.running()) hub.start(); if (!hub.running() || pkg.equals(Apps.SPOTIFY) || pkg.equals(Apps.YOUTUBE)) { h.postDelayed(this::loud, 60); return; } // these two ignore requests from other apps
-        MediaController m = hub.of(pkg); if (m != null) { ask(m); h.postDelayed(this::again, 1700); h.postDelayed(this::loud, 3900); } else { wake(); h.postDelayed(this::loud, 5200); }
+        hub.listen(this); if (!hub.running()) hub.start(); MediaController m = hub.running() ? hub.of(pkg) : null; if (!hub.running() || pkg.equals(Apps.YOUTUBE) || pkg.equals(Apps.SPOTIFY) || tired("quiet")) { h.postDelayed(this::loud, 60); return; } // Spotify and YouTube ignore such requests
+        if (m != null) { ask(m); h.postDelayed(this::again, 1700); h.postDelayed(this::loud, 3900); } else { wake(); h.postDelayed(this::loud, 5200); }
     }
     private void ask(MediaController m) {
         askedAt = SystemClock.elapsedRealtime(); asks++; try { MediaController.TransportControls t = m.getTransportControls(); if (pkg.equals(Apps.APPLE) && album.id != 0 && asks % 2 == 1) t.playFromMediaId(String.valueOf(album.id), null); else t.playFromSearch(words(), details()); } catch (RuntimeException e) { Log.w("Tapephone", "ask", e); }
@@ -54,29 +59,32 @@ final class Starter implements MediaHub.Listener {
     private void look(int k) { if (over || state != ASKING) return; MediaController m = hub.of(pkg); if (m != null) { ask(m); h.postDelayed(this::again, 1700); } else if (k < 8) h.postDelayed(() -> look(k + 1), 250); else loud(); }
 
     // ---- with the app open -------------------------------------------------------------
-    private void loud() { if (over || state != ASKING) return; if (done(hub.track())) { hit(); return; } h.removeCallbacksAndMessages(null); to(NEEDED); }
+    private void loud() { if (over || state != ASKING) return; if (done(hub.track())) { hit(); return; } h.removeCallbacksAndMessages(null); if (asks > 0) learn("quiet", false); to(NEEDED); }
     /** Opens the music app on the album. Call it from a screen that is in front. */
     void open(Context from) {
-        if (over) return; openedAt = SystemClock.elapsedRealtime(); boolean ok = false; for (Intent i : ways()) { try { from.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); ok = true; break; } catch (ActivityNotFoundException | SecurityException ignored) { } } if (!ok) { to(FAILED); stop(); return; } to(OPEN);
-        if (pkg.equals(Apps.APPLE)) { h.postDelayed(this::nudge, 1800); h.postDelayed(this::nudge, 4200); } h.postDelayed(() -> { if (!over) stop(); }, 180000);
+        if (over) return; openedAt = SystemClock.elapsedRealtime(); boolean blind = !MediaHub.full(c); named = blind && !pkg.equals(Apps.SPOTIFY) && !pkg.equals(Apps.YOUTUBE) && auto(c) && !tired("named"); Intent w = named || (!blind && pkg.equals(Apps.YTM)) ? go(from, name(), page(), app()) : go(from, page(), name(), app()); if (w == null) { to(FAILED); stop(); return; } to(OPEN);
+        if (named) h.postDelayed(this::instead, 6000); else if (blind || pkg.equals(Apps.SPOTIFY) || pkg.equals(Apps.YOUTUBE)) tell(); else { h.postDelayed(this::nudge, 1800); h.postDelayed(this::nudge, 4200); }
+        h.postDelayed(() -> { if (!over) stop(); }, 180000);
     }
-    private void nudge() { if (over || state != OPEN || done(hub.track())) return; if (!hub.running()) return; MediaController m = hub.of(pkg); if (m != null) { asks = 0; ask(m); } }
-    private Intent[] ways() {
-        Intent name = Apps.byName().setPackage(pkg).addCategory(Intent.CATEGORY_DEFAULT).putExtras(details()), app = c.getPackageManager().getLaunchIntentForPackage(pkg); if (app == null) app = name; String q = Uri.encode(words());
-        switch (pkg) {
-            case Apps.APPLE: return album.id != 0 ? new Intent[]{new Intent(Intent.ACTION_VIEW, Uri.parse("https://music.apple.com/il/album/" + album.id)).setPackage(pkg), name, app} : new Intent[]{name, app};
-            case Apps.SPOTIFY: return new Intent[]{new Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + q)).setPackage(pkg), name, app};
-            case Apps.YTM: return new Intent[]{name, new Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com/search?q=" + q)).setPackage(pkg), app};
-            case Apps.YOUTUBE: return new Intent[]{new Intent(Intent.ACTION_SEARCH).setPackage(pkg).putExtra(SearchManager.QUERY, words()), new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + q)).setPackage(pkg), app};
-            default: return new Intent[]{name, app};
-        }
+    /** Without access nobody can ask for an exact album; the owner decides whether the app should start by name, or wait for a touch on the exact one. */
+    static boolean auto(Context c) { return Store.get(c).p.getBoolean("auto", true); }
+    private static Intent go(Context from, Intent... ways) { for (Intent i : ways) { if (i != null) try { from.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return i; } catch (ActivityNotFoundException | SecurityException ignored) { } } return null; }
+    /** Asked to start the album by name, the app stayed silent: show the album itself instead. */
+    private void instead() { if (over || state != OPEN || done(hub.track())) return; learn("named", false); named = false; go(c, page(), app()); tell(); }
+    private void tell() { android.widget.Toast.makeText(c, c.getString(R.string.touch_album, Apps.label(c, pkg)), android.widget.Toast.LENGTH_LONG).show(); }
+    private void nudge() { if (over || state != OPEN || done(hub.track())) return; if (!hub.running()) return; MediaController m = hub.of(pkg); if (m != null) { if (pkg.equals(Apps.APPLE)) asks = 0; ask(m); } }
+    /** Plays by name. Spotify only opens its search for it. */
+    private Intent name() { return Apps.byName().setPackage(pkg).addCategory(Intent.CATEGORY_DEFAULT).putExtras(details()); } private Intent app() { return c.getPackageManager().getLaunchIntentForPackage(pkg); }
+    /** The album on the screen of its app: the exact one where the catalogue is shared, else a search for it. Null where there is no such page. */
+    private Intent page() {
+        String q = Uri.encode(words()), u; switch (pkg) { case Apps.APPLE: u = album.id == 0 ? null : "https://music.apple.com/il/album/" + album.id; break; case Apps.SPOTIFY: u = "spotify:search:" + q; break; case Apps.YTM: u = "https://music.youtube.com/search?q=" + q; break; case Apps.YOUTUBE: u = "https://www.youtube.com/results?search_query=" + q; break; default: u = null; } return u == null ? null : new Intent(Intent.ACTION_VIEW, Uri.parse(u)).setPackage(pkg);
     }
 
     // ---- is it playing? --------------------------------------------------------------------
     static boolean same(String a, String b) { String x = Library.norm(Catalog.clean(a)), y = Library.norm(Catalog.clean(b)); return !x.isEmpty() && !y.isEmpty() && (x.equals(y) || (Math.min(x.length(), y.length()) > 3 && (x.startsWith(y) || y.startsWith(x)))); }
     boolean matches(Track t) { return t.pkg.equals(pkg) && same(t.album, album.title); }
     /** The right album plays, or something new has started since we asked. */
-    private boolean done(Track t) { if (!t.playing() || !t.pkg.equals(pkg)) return false; if (askedAt == 0 && openedAt == 0) return false; return matches(t) ? !(wasPlaying && before.equals(t.songKey()) && SystemClock.elapsedRealtime() - Math.max(askedAt, openedAt) < 900) : !t.songKey().equals(before); }
+    private boolean done(Track t) { if (!MediaHub.full(c)) return openedAt > 0 && hub.soundSince() > openedAt; if (!t.playing() || !t.sure || !t.pkg.equals(pkg)) return false; if (askedAt == 0 && openedAt == 0) return false; return matches(t) ? !(wasPlaying && before.equals(t.songKey()) && SystemClock.elapsedRealtime() - Math.max(askedAt, openedAt) < 900) : !t.songKey().equals(before); }
     @Override public void onTrack(Track was, Track t) { if (!over && state != PLAYING && done(t)) hit(); }
-    private void hit() { boolean away = state == OPEN; to(PLAYING); if (away && SystemClock.elapsedRealtime() - openedAt < 150000) FullActivity.front(c); h.removeCallbacksAndMessages(null); hub.forget(this); h.postDelayed(this::stop, 4000); }
+    private void hit() { boolean away = state == OPEN; if (!away) learn("quiet", true); else if (named) learn("named", true); to(PLAYING); if (away && SystemClock.elapsedRealtime() - openedAt < 150000) FullActivity.front(c); h.removeCallbacksAndMessages(null); hub.forget(this); h.postDelayed(this::stop, 4000); }
 }

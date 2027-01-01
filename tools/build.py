@@ -6,8 +6,10 @@
 With ANDROID_HOME set it uses the official SDK. The signing key is read from signing/ (kept out of the repository);
 without one, a throwaway test key is made. With TAPE_CATALOG set to an address, the app asks that address instead of
 the real catalogue; the tests use it with test/catalog/server.py. Never set it for a build that somebody will use.
+With TAPE_LIGHT=1 the service that needs notification access is left out: Google Play Protect blocks apps that are
+installed from a file and can ask for it. That edition hears whether music sounds and presses media keys.
 """
-import glob, os, shutil, struct, subprocess, sys, zipfile
+import glob, os, re, shutil, struct, subprocess, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else f"{ROOT}/app"
 OUT = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else f"{ROOT}/build/tapephone.apk"
@@ -34,6 +36,8 @@ def align(src, dst):
 def main():
     for d in ("gen", "classes", "dex"): shutil.rmtree(f"{B}/{d}", ignore_errors=True); os.makedirs(f"{B}/{d}")
     man, java = f"{APP}/AndroidManifest.xml", f"{APP}/src"; other = os.environ.get("TAPE_CATALOG")
+    if os.environ.get("TAPE_LIGHT") and os.path.basename(APP) == "app":
+        t = open(man, encoding="utf-8").read(); n = re.sub(r'\s*<service android:name="\.TapeListener".*?</service>', "", t, flags=re.S); assert n != t and "NotificationListener" not in n and "NOTIFICATION_LISTENER" not in n; man = f"{B}/AndroidManifest.xml"; open(man, "w", encoding="utf-8").write(n); print("edition without notification access")
     if other and os.path.basename(APP) == "app":
         shutil.rmtree(f"{B}/src", ignore_errors=True); shutil.copytree(java, f"{B}/src"); java = f"{B}/src"; f = glob.glob(f"{java}/**/Catalog.java", recursive=True)[0]; t = open(f, encoding="utf-8").read(); assert t.count('"https://itunes.apple.com/"') == 1; open(f, "w", encoding="utf-8").write(t.replace('"https://itunes.apple.com/"', f'"{other}"'))
         t = open(man, encoding="utf-8").read(); man = f"{B}/AndroidManifest.xml"; open(man, "w", encoding="utf-8").write(t.replace("<application ", '<application android:usesCleartextTraffic="true" ', 1)); print("TEST BUILD: the catalogue is", other)

@@ -114,7 +114,7 @@ final class LiveDeck implements MediaHub.Listener {
             case MotionEvent.ACTION_MOVE: if (down == SEEK) scrub(x); else if (down == CARD && cardRow >= 0 && cl != null && !hit(cl.rows.get(cardRow), x - p.L.card.left, y - p.L.card.top, 4 * d)) { cardRow = -1; host.redraw(); } return true;
             case MotionEvent.ACTION_CANCEL: down = -1; scrub = -1; cardRow = -1; host.redraw(); return true;
             case MotionEvent.ACTION_UP: {
-                int f = down; down = -1; if (f == SEEK) { if (scrub >= 0) hub.seek(scrub); scrub = -1; lcdAt = 0; s.tick(); } else if (f == CARD) cardUp(x - p.L.card.left, y - p.L.card.top, s); else if (f >= 0 && f == find(x, y)) act(f, t, s); else if (f >= 0 && f < 4) s.play(s.up); host.redraw(); return true; }
+                int f = down; down = -1; if (f >= 0 && f < 4) s.light(); if (f == SEEK) { if (scrub >= 0) hub.seek(scrub); scrub = -1; lcdAt = 0; s.tick(); } else if (f == CARD) cardUp(x - p.L.card.left, y - p.L.card.top, s); else if (f >= 0 && f == find(x, y)) act(f, t, s); else if (f >= 0 && f < 4) s.play(s.up); host.redraw(); return true; }
             default: return true;
         }
     }
@@ -129,8 +129,8 @@ final class LiveDeck implements MediaHub.Listener {
         int r = cardRow; cardRow = -1; if (cl == null || ci == null) { cardOn = false; return; } if (hit(cl.close, x, y, 5 * d)) { closeCard(); return; } if (cl.pages > 1 && hit(cl.up, x, y, 4 * d) && ci.page > 0) { s.tick(); openCard(ci.page - 1); return; } if (cl.pages > 1 && hit(cl.down, x, y, 4 * d) && ci.page < cl.pages - 1) { s.tick(); openCard(ci.page + 1); return; }
         if (r >= 0 && hit(cl.rows.get(r), x, y, 4 * d)) { int n = ci.page * cl.perPage + r; if (n < ci.items.size() && ci.items.get(n).id != -1) { s.play(s.down); s.tick(); hub.playItem(ci.items.get(n).id); } }
     }
-    boolean closeCard() { if (!cardOn) return false; Sounds s = Sounds.get(c); s.play(s.paper); cardOn = false; host.redraw(); return true; }
-    private void scrub(float x) { RectF b = p.lcd.bar; scrub = Math.max(0, Math.min(1, (x - p.L.drawer.left - b.left) / b.width())); host.redraw(); }
+    boolean closeCard() { if (!cardOn) return false; Sounds s = Sounds.get(c); s.play(s.paper); s.tick(); cardOn = false; host.redraw(); return true; }
+    private void scrub(float x) { RectF b = p.lcd.bar; int was = (int) (scrub * 25); scrub = Math.max(0, Math.min(1, (x - p.L.drawer.left - b.left) / b.width())); if ((int) (scrub * 25) != was) Sounds.get(c).light(); host.redraw(); }
 
     // ---- placing stickers ---------------------------------------------------------------------------------
     void edit(boolean on) { if (edit == on) return; edit = on; picked = -1; cardOn = false; rebuild(); }

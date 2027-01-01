@@ -10,7 +10,7 @@ import java.util.List;
 public final class Track {
     public static final int STOPPED = 0, PAUSED = 1, PLAYING = 2;
     public static final class Q { public final String title, sub; public final long id; Q(String t, String s, long i) { title = t; sub = s; id = i; } }
-    public String pkg = "", title = "", artist = "", album = ""; public Bitmap art; public long dur, pos, posAt; public float speed = 1; public int state = STOPPED; public long actions; public List<Q> queue = Collections.emptyList(); public long queueId = -1; public boolean alive, jump;
+    public String pkg = "", title = "", artist = "", album = ""; public Bitmap art; public long dur, pos, posAt; public float speed = 1; public int state = STOPPED; public long actions; public List<Q> queue = Collections.emptyList(); public long queueId = -1; public boolean alive, jump; /** Sound is coming out now; a player that is only loading is not sure. */ public boolean sure;
 
     private int qk = -1; int qkey() { if (qk == -1) { int h = queue.size(); for (Q q : queue) h = h * 31 + (int) q.id * 7 + q.title.hashCode(); qk = h & 0x7FFFFFFF; } return qk; }
     public boolean empty() { return title.isEmpty() && artist.isEmpty(); }

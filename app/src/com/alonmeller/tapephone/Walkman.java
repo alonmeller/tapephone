@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
 
 /** The phone as an old pocket player: metal case, a lid that opens, a cassette that goes in, keys that travel and a volume slider. */
 final class Walkman implements MediaHub.Listener {
-    interface Host { void redraw(); void ejected(); void openApp(String pkg); void access(); void openPlayer(); }
+    interface Host { void redraw(); void ejected(); void openApp(String pkg); void access(); void openPlayer(); void again(); }
     private static final int PREV = WalkArt.PREV, PLAY = WalkArt.PLAY, PAUSE = WalkArt.PAUSE, NEXT = WalkArt.NEXT, EJECT = WalkArt.EJECT, VOLUME = 10, TAPE = 11, CARD = 12, BODY = -2; private static final float OPEN = WalkArt.ANGLE[WalkArt.ANGLE.length - 1];
     static final int[] METAL = {0, 0xFF3B3D42, 0xFFD8B46A, 0xFFB5342F, 0xFF2F5F9E, 0xFF2F7D5B, 0xFFE07B39, 0xFFC98AA0}; static final int[] LABEL = {0xFFB3261E, 0xFF17181A, 0xFF1F4C8F, 0xFF1D6B46};
 
@@ -149,7 +149,7 @@ final class Walkman implements MediaHub.Listener {
             case MotionEvent.ACTION_DOWN: { int f = find(x, y); if (f == -1) { down = -1; return false; } if (busy && f != VOLUME) { down = BODY; return true; } down = f; if (f >= 0 && f < 5) { s.play(s.down); s.tick(); } else if (f == VOLUME) volume(x, s); else if (f == CARD) { float a = x - pics.L.card.left, b = y - pics.L.card.top; cardRow = -1; if (cl != null && ci != null) for (int i = 0; i < cl.rows.size(); i++) if (hit(cl.rows.get(i), a, b, 0) && ci.page * cl.perPage + i < ci.items.size() && ci.items.get(ci.page * cl.perPage + i).id != -1) cardRow = i; } host.redraw(); return true; }
             case MotionEvent.ACTION_MOVE: if (down == VOLUME) volume(x, s); else if (down == CARD && cardRow >= 0 && cl != null && !hit(cl.rows.get(cardRow), x - pics.L.card.left, y - pics.L.card.top, 4 * d)) { cardRow = -1; host.redraw(); } return true;
             case MotionEvent.ACTION_CANCEL: down = -1; cardRow = -1; host.redraw(); return true;
-            case MotionEvent.ACTION_UP: { int f = down; down = -1; if (f == VOLUME) { readVolume(); } else if (f == CARD) cardUp(x - pics.L.card.left, y - pics.L.card.top, s); else if (f >= 0 && f == find(x, y)) act(f, s); else if (f >= 0 && f < 5) s.play(s.up); host.redraw(); return true; }
+            case MotionEvent.ACTION_UP: { int f = down; down = -1; if (f >= 0 && f < 5) s.light(); if (f == VOLUME) { readVolume(); } else if (f == CARD) cardUp(x - pics.L.card.left, y - pics.L.card.top, s); else if (f >= 0 && f == find(x, y)) act(f, s); else if (f >= 0 && f < 5) s.play(s.up); host.redraw(); return true; }
             default: return true;
         }
     }
@@ -157,7 +157,7 @@ final class Walkman implements MediaHub.Listener {
         Track t = hub.track(); if (f != EJECT && f != TAPE && !MediaHub.allowed(c)) { host.access(); return; }
         switch (f) {
             case PREV: case NEXT: s.play(s.up); windTill = SystemClock.uptimeMillis() + 560; windBack = f == PREV; s.play(s.wind); hub.skip(f == NEXT); break;
-            case PLAY: { Starter k = Starter.current(); if (k != null && (k.state == Starter.NEEDED || k.state == Starter.OPEN)) { host.openPlayer(); break; } if (t.playing()) { s.play(s.up); hub.pause(); } else { hub.play(); if (!t.alive) after(2000, () -> { Track n = hub.track(); if (n.alive) return; String q = n.pkg; if (!Apps.has(c, q)) { java.util.List<String> a = Apps.shortcuts(c); q = a.isEmpty() ? null : a.get(0); } if (q != null) host.openApp(q); }); } break; }
+            case PLAY: { Starter k = Starter.current(); if (k != null && (k.state == Starter.NEEDED || k.state == Starter.OPEN)) { host.openPlayer(); break; } if (t.playing()) { s.play(s.up); hub.pause(); } else { hub.play(); if (!MediaHub.full(c)) after(2800, () -> { if (!hub.track().playing() && Starter.current() == null) host.again(); }); else if (!t.alive) after(2000, () -> { Track n = hub.track(); if (n.alive) return; String q = n.pkg; if (!Apps.has(c, q)) { java.util.List<String> a = Apps.shortcuts(c); q = a.isEmpty() ? null : a.get(0); } if (q != null) host.openApp(q); }); } break; }
             case PAUSE: if (t.playing()) hub.pause(); else if (t.alive) { s.play(s.up); hub.play(); } break; case EJECT: eject(); break;
             case TAPE: if (!MediaHub.allowed(c)) { host.access(); break; } s.play(s.paper); s.tick(); cardOn = true; openCard(-1); break; default:
         }

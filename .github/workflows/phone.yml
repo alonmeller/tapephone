@@ -9,9 +9,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 31, size: 720x1600, dpi: 280 }
-          - { api: 34, size: 1080x2340, dpi: 450 }
-          - { api: 36, size: 1440x3120, dpi: 560 }
+          - { edition: light, api: 31, size: 720x1600, dpi: 280 }
+          - { edition: light, api: 35, size: 1080x2640, dpi: 420 }
+          - { edition: light, api: 36, size: 1440x3120, dpi: 560 }
+          - { edition: full, api: 34, size: 1080x2340, dpi: 450 }
     timeout-minutes: 45
     permissions: { contents: write }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
@@ -31,7 +32,7 @@ jobs:
           printf 'hw.lcd.width=%s\nhw.lcd.height=%s\nhw.lcd.density=%s\nskin.name=%s\nskin.path=%s\n' "${S%x*}" "${S#*x}" "${{ matrix.dpi }}" "$S" "$S" >> $C; cat $C
       - name: Build
         run: |
-          mkdir -p build && TAPE_CATALOG=http://127.0.0.1:8099/ python3 tools/build.py app tapephone.apk && python3 tools/build.py test/fake fake.apk
+          mkdir -p build && export TAPE_CATALOG=http://127.0.0.1:8099/ && if [ "${{ matrix.edition }}" = light ]; then TAPE_LIGHT=1 python3 tools/build.py app tapephone-light.apk; else python3 tools/build.py app tapephone.apk; fi && python3 tools/build.py test/fake fake.apk
       - name: Start the phone
         run: |
           ls $ANDROID_AVD_HOME
@@ -43,7 +44,7 @@ jobs:
           sleep 20; timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'; sleep 45
           adb shell input keyevent 82; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
       - name: Try the app
-        run: export PATH=$PATH:$ANDROID_HOME/platform-tools; python3 tools/phone_test.py
+        run: export PATH=$PATH:$ANDROID_HOME/platform-tools; python3 tools/${{ matrix.edition == 'light' && 'light_test' || 'phone_test' }}.py
       - name: Keep the pictures
         if: always()
         run: |
@@ -55,6 +56,6 @@ jobs:
               try: Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=87); os.remove(f)
               except Exception as e: print(f, e)
           P
-          tail -c 20000 emulator.log > shots/emulator.txt; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b phone-shots-${{ matrix.api }} && git add -A
+          tail -c 20000 emulator.log > shots/emulator.txt; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b phone-shots-${{ matrix.edition }}-${{ matrix.api }} && git add -A
           git -c user.name=phone -c user.email=phone@users.noreply.github.com commit -q -m "צילומים מהטלפון הווירטואלי"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phone-shots-${{ matrix.api }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phone-shots-${{ matrix.edition }}-${{ matrix.api }}

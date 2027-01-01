@@ -78,7 +78,11 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
 
     // ---- timing ---------------------------------------------------------------------
     private final Runnable tick = () -> safe(this::tick); private long packAt;
-    private void schedule() { h.removeCallbacks(tick); Track t = hub.track(); if (!screen || ws.isEmpty() || !t.playing()) return; boolean fast = false; long n = SystemClock.elapsedRealtime(); for (W w : ws.values()) if (w.drawer && n - w.drawerAt < 300000) fast = true; h.postDelayed(tick, fast ? 1000 - t.position() % 1000 + 15 : 5000); }
+    static final String LOOK = "com.alonmeller.tapephone.LOOK"; private long armed;
+    /** Without access nobody tells this app that the music stopped while it was asleep, so the widget checks when the phone is awake anyway. */
+    private void arm(boolean on) { if (MediaHub.full(c)) return; long n = SystemClock.elapsedRealtime(); android.app.AlarmManager a = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE); PendingIntent p = PendingIntent.getBroadcast(c, 0, new Intent(c, TapReceiver.class).setAction(LOOK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT); if (!on) { if (armed > 0) a.cancel(p); armed = 0; return; } if (armed > n) return; armed = n + 60000; a.set(android.app.AlarmManager.ELAPSED_REALTIME, armed, p); }
+    void look() { hub.start(); go(this::schedule); }
+    private void schedule() { h.removeCallbacks(tick); Track t = hub.track(); arm(!ws.isEmpty() && t.playing()); if (!screen || ws.isEmpty() || !t.playing()) return; boolean fast = false; long n = SystemClock.elapsedRealtime(); for (W w : ws.values()) if (w.drawer && n - w.drawerAt < 300000) fast = true; h.postDelayed(tick, fast ? 1000 - t.position() % 1000 + 15 : 5000); }
     private void tick() { long n = SystemClock.elapsedRealtime(); boolean packs = n - packAt > 4500; if (packs) packAt = n; for (W w : ws.values()) moving(w, packs); schedule(); }
     private void after(W w, long ms, Runnable r) { h.postDelayed(() -> { if (w.ready && ws.get(w.id) == w) safe(r); }, ms); }
 

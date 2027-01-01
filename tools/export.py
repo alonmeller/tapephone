@@ -14,8 +14,21 @@ for i,a in enumerate((7,16,27,40,54,69,84,97,108),1):
         q=np.array(Image.open(F+f"d{a}.png").convert("RGBA")).astype(float); n=q.shape[0]; y=np.arange(n); s=lambda v: np.clip(v,0,1)**2*(3-2*np.clip(v,0,1)); q[...,3]*=(s(y/58)*s((n-1-y)/70))[:,None]   # the shadow of the lid fades out before the picture ends
         Image.fromarray(q.astype("uint8")).save(O+f"walk/d{i}.webp",quality=82,alpha_quality=90,method=6)
 for f in sorted(os.listdir(O+"walk")): print(f, Image.open(O+"walk/"+f).size, os.path.getsize(O+"walk/"+f)//1024,"KB")
-def roll(p,off): a=np.array(Image.open(p).convert("RGB")); return Image.fromarray(np.roll(a,-off,axis=0))
-if have(G+"shelf.png"): Image.open(G+"shelf.png").convert("RGB").save(O+"shop/shelf.webp",quality=90,method=6)
+def roll(p,off):
+    a=np.array(Image.open(p).convert("RGB")).astype(float); w=a.shape[1]; sky=np.median(a[:,int(w*.0365)],axis=0)   # between the cards and the sides one looks into the bin: that is dark
+    for x0,x1 in ((int(w*.027),int(w*.046)),(int(w*.954),int(w*.973))):
+        k=a[:,x0:x1]; m=np.clip(1-np.abs(k-sky).max(-1)/22,0,1)[...,None]; a[:,x0:x1]=k*(1-m)+np.array([26.,19.,13.])*m
+    a=np.roll(a,-off,axis=0); z=a.shape[0]-off; b=a.copy()                                  # where the picture wraps around, the grain of the side boards is led over
+    for x0,x1 in ((0,int(w*.031)),(int(w*.970),w)):
+        for i in range(30): t=.5*(1-i/30)**2; a[z+i,x0:x1]=b[z+i,x0:x1]*(1-t)+b[z-1-i,x0:x1]*t; a[z-1-i,x0:x1]=b[z-1-i,x0:x1]*(1-t)+b[z+i,x0:x1]*t
+    return Image.fromarray(a.clip(0,255).astype("uint8"))
+if have(G+"shelf.png"):
+    a=np.array(Image.open(G+"shelf.png").convert("RGB")).astype(float); w=a.shape[1]; top=int(a.shape[0]*.8615)
+    for i in range(-4,5):                       # the narrow gaps between the boards at the back are dark, not open to the sky
+        c=(i*1.42+.2+.71)/7.8*w+w/2
+        for x in range(int(c)-2,int(c)+4):
+            if 3<=x<w-3: k=max(0,1-abs(x+.5-c)/2.1); side=(a[:top,x-3 if x+.5<c else x+3]); a[:top,x]=side*(1-.80*k)
+    Image.fromarray(a.clip(0,255).astype("uint8")).save(O+"shop/shelf.webp",quality=90,method=6)
 for i in range(3):
     if have(G+f"sleeve{i}.png"):
         a=np.array(Image.open(G+f"sleeve{i}.png").convert("RGBA")).astype(float); h,w=a.shape[:2]; f=a[int(h*.35):int(h*.75),int(w*.12):int(w*.40),:3]; k=246/np.percentile(f.mean(-1),70); print("sleeve",i,"gain",round(k,3)); a[...,:3]=np.clip(a[...,:3]*k,0,255); Image.fromarray(a.astype("uint8")).save(O+f"shop/s{i}.webp",quality=90,alpha_quality=92,method=6)

@@ -46,7 +46,8 @@
   <string name="set_clicks">קליק של מקשים</string>
   <string name="set_volume">עוצמת הקליק</string>
   <string name="set_motor">צליל הרצה</string><string name="set_motor_sub">במעבר בין שירים</string>
-  <string name="set_haptic">רטט קטן בלחיצה</string>
+  <string name="set_haptic">רטט בכל כפתור</string><string name="set_feel">עוצמת הרטט</string>
+  <string-array name="feels"><item>עדין</item><item>רגיל</item><item>חזק</item></string-array>
   <string name="set_jump">מקשי הצדדים</string>
   <string name="set_jump_note">בפודקאסטים ובספרים מוקלטים הם קופצים 15 שניות במקום להחליף שיר.</string>
   <string-array name="jumps"><item>לפי התוכן</item><item>תמיד 15 שניות</item><item>תמיד שיר</item></string-array>
@@ -77,6 +78,11 @@
   <string name="shop_now">בטייפ</string><string name="shop_pick">בוחרים אומן, ואז אלבום</string>
   <string name="shelf_wait">מביא את האלבומים…</string><string name="shelf_offline">אין חיבור לרשת. נגיעה כאן מנסה שוב.</string><string name="shelf_empty">לא נמצאו אלבומים לשם הזה. נגיעה כאן מנסה שוב.</string>
   <string name="no_player">אין בטלפון אפליקציה שיכולה לנגן את האלבום</string>
+  <string name="touch_album">מתחילים את האלבום ב-%1$s, והווקמן חוזר לבד</string>
+  <string name="playing_now">מתנגן עכשיו</string>
+  <string name="set_start">איך אלבום מתחיל</string><string name="set_auto">להתחיל לבד</string><string name="set_auto_sub">האפליקציה מחפשת את האלבום לפי השם ומנגנת. אם יוצא לא האלבום הנכון, מכבים כאן: ייפתח האלבום המדויק, ונוגעים בניגון.</string>
+  <string name="spot_head">שמות שירים מספוטיפיי</string><string name="spot_text">ספוטיפיי יכולה לספר לווקמן איזה שיר מתנגן. בהגדרות שלה מדליקים את Device broadcast status.</string>
+  <string name="about_light">טייפון לא רואה מה קורה באפליקציות אחרות. הוא יודע איזה אלבום הכנסת, שומע אם יש מוזיקה, ולוחץ על מקשי הנגינה כמו אוזניות. לרשת הוא פונה רק כדי להביא אלבומים, שירים ועטיפות מהקטלוג הפתוח של iTunes.</string>
   <string name="walk_connect">לחבר מוזיקה</string>
   <string name="step2_later">לא עכשיו</string>
   <string name="metal_head">המתכת של הווקמן</string><string name="strip_head">מדבקת השם</string>

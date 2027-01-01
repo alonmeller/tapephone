@@ -37,6 +37,9 @@ final class Catalog {
     }
     static void search(String q, Done<List<Hit>> d) { io.execute(() -> { boolean off = false; List<Hit> r = new ArrayList<>(); try { r = hits(get(ask(q, "IL", 15))); } catch (IOException | JSONException e) { off = e instanceof IOException; } final List<Hit> l = r; final boolean o = off; ui.post(() -> d.got(l, o)); }); }
 
+    static final class Song { String title = ""; long ms; int at; }
+    /** The songs of one album, in their order. */
+    static void songs(Library.Album a, java.util.function.Consumer<List<Song>> d) { if (a.id == 0) { d.accept(new ArrayList<>()); return; } io.execute(() -> { List<Song> r = new ArrayList<>(); try { for (String land : new String[]{"IL", "US"}) { JSONArray l = get("lookup?id=" + a.id + "&entity=song&limit=200&country=" + land); for (int i = 0; i < l.length(); i++) { JSONObject o = l.getJSONObject(i); if (!"track".equals(o.optString("wrapperType")) || o.optString("trackName").isEmpty() || "music-video".equals(o.optString("kind"))) continue; Song s = new Song(); s.title = o.optString("trackName").trim(); s.ms = o.optLong("trackTimeMillis"); s.at = o.optInt("discNumber", 1) * 1000 + o.optInt("trackNumber"); r.add(s); } if (!r.isEmpty()) break; } } catch (IOException | JSONException ignored) { } r.sort((x, y) -> x.at - y.at); ui.post(() -> d.accept(r)); }); }
     private static String ask(String q, String land, int n) { try { return "search?media=music&entity=musicArtist&attribute=artistTerm&term=" + URLEncoder.encode(q, "UTF-8") + "&country=" + land + "&limit=" + n; } catch (java.io.UnsupportedEncodingException e) { throw new IllegalStateException(e); } }
     private static List<Library.Album> byName(String a, String b, long[] found) throws IOException, JSONException {
         for (String land : new String[]{"IL", "US"}) for (String q : b.isEmpty() ? new String[]{a} : new String[]{a, b}) {

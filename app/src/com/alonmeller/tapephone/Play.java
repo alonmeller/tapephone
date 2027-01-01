@@ -25,10 +25,10 @@ final class Play {
     }
     static boolean hand(Look k, Track t) { return k.card == 2 || (k.card == 0 && hash(t.tapeKey()) % 2 == 0); }
     static CardArt.Info card(Context c, Look k, Track t) {
-        CardArt.Info i = new CardArt.Info(); i.title = t.empty() ? c.getString(R.string.empty_title) : t.title; i.artist = t.artist; i.album = t.album; i.art = t.art; i.seed = hash(t.tapeKey()); i.pal = Pal.of(t.art, i.seed); i.hand = hand(k, t); int at = active(t);
+        CardArt.Info i = new CardArt.Info(); i.title = t.empty() ? c.getString(R.string.empty_title) : t.title; i.artist = t.artist; i.album = t.album.equals(t.title) ? "" : t.album; i.art = t.art; i.seed = hash(t.tapeKey()); i.pal = Pal.of(t.art, i.seed); i.hand = hand(k, t); int at = active(t);
         if (!t.queue.isEmpty()) { for (int n = 0; n < t.queue.size(); n++) { Track.Q q = t.queue.get(n); i.items.add(new CardArt.Item(q.title, q.sub, n == at, q.id)); } }
         else { List<String[]> past = Store.get(c).past(); if (!t.empty()) i.items.add(new CardArt.Item(t.title, t.artist, true, -1)); for (String[] p : past) if (!(p[0].equals(t.title) && p[1].equals(t.artist))) i.items.add(new CardArt.Item(p[0], p[1], false, -1)); i.note = c.getString(i.items.isEmpty() ? R.string.card_empty : R.string.card_past); }
         return i;
     }
-    static int active(Track t) { if (t.queue.isEmpty()) return -1; if (t.queueId != -1) for (int n = 0; n < t.queue.size(); n++) if (t.queue.get(n).id == t.queueId) return n; for (int n = 0; n < t.queue.size(); n++) if (t.queue.get(n).title.equals(t.title)) return n; return -1; }
+    static int active(Track t) { if (t.queue.isEmpty() || t.queueId == -2) return -1; if (t.queueId != -1) for (int n = 0; n < t.queue.size(); n++) if (t.queue.get(n).id == t.queueId) return n; for (int n = 0; n < t.queue.size(); n++) if (t.queue.get(n).title.equals(t.title)) return n; return -1; }
 }
