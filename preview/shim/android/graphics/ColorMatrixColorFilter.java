@@ -1,0 +1,1 @@
+package android.graphics; public class ColorMatrixColorFilter extends ColorFilter { public ColorMatrixColorFilter(ColorMatrix c){ this(c.m);} public ColorMatrixColorFilter(float[] m){ j="[\"m\","+Sk.a(m)+"]"; } }

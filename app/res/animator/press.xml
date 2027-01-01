@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:state_pressed="true"><set><objectAnimator android:propertyName="translationY" android:duration="45" android:valueTo="2.5dp" android:valueType="floatType" /></set></item>
+  <item><set><objectAnimator android:propertyName="translationY" android:duration="90" android:valueTo="0dp" android:valueType="floatType" /></set></item>
+</selector>

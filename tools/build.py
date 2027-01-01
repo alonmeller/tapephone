@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Builds the app without Gradle: resources -> java -> dex -> aligned and signed APK.
+
+  python3 tools/build.py [app folder] [output.apk]
+
+With ANDROID_HOME set it uses the official SDK. The signing key is read from signing/ (kept out of the repository);
+without one, a throwaway test key is made.
+"""
+import glob, os, shutil, struct, subprocess, sys, zipfile
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+APP = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else f"{ROOT}/app"
+OUT = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else f"{ROOT}/build/tapephone.apk"
+B = f"{ROOT}/build/{os.path.basename(APP)}"; MIN, TARGET = "31", "34"
+SDK = os.environ.get("ANDROID_HOME"); T = os.environ.get("TP_TOOLS", "/home/claude/tools")
+def newest(p): return sorted(glob.glob(p), key=lambda s: [int(x) if x.isdigit() else 0 for x in os.path.basename(s).replace("-", ".").split(".")])[-1]
+if SDK:
+    bt = newest(f"{SDK}/build-tools/3*"); AAPT = [f"{bt}/aapt2"]; D8 = [f"{bt}/d8"]; JAR = f"{SDK}/platforms/android-{os.environ.get('TP_API', '34')}/android.jar"
+else:
+    bt = f"{T}/bundletool-1.18.3.jar"; AAPT = [f"{T}/aapt2.sh"]; D8 = ["java", "-cp", bt, "com.android.tools.r8.D8"]; JAR = "/home/claude/src_ext/android-platforms/android-34/android.jar"
+def run(c, **k):
+    r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k); o = "\n".join(l for l in r.stdout.splitlines() if "Picked up" not in l and "ld.so.preload" not in l and not l.startswith("Note:"))
+    if o.strip(): print(o)
+    if r.returncode: sys.exit("failed: " + " ".join(c)[:200])
+def align(src, dst):
+    zi = zipfile.ZipFile(src); raw = open(src, "rb").read()
+    with open(dst, "wb") as f:
+        cd = b""; n = 0
+        for i in zi.infolist():
+            nl, el = struct.unpack("<HH", raw[i.header_offset + 26:i.header_offset + 30]); at = i.header_offset + 30 + nl + el; data = raw[at:at + i.compress_size]; name = i.filename.encode(); off = f.tell(); extra = b"\0" * ((-(off + 30 + len(name))) % 4) if i.compress_type == 0 else b""; dd = (1 << 9) | (1 << 5) | 1
+            f.write(struct.pack("<IHHHHHIIIHH", 0x04034b50, 20, 0x800, i.compress_type, 0, dd, i.CRC, i.compress_size, i.file_size, len(name), len(extra)) + name + extra + data)
+            cd += struct.pack("<IHHHHHHIIIHHHHHII", 0x02014b50, 20, 20, 0x800, i.compress_type, 0, dd, i.CRC, i.compress_size, i.file_size, len(name), 0, 0, 0, 0, 0, off) + name; n += 1
+        o = f.tell(); f.write(cd); f.write(struct.pack("<IHHHHIIH", 0x06054b50, 0, 0, n, n, len(cd), o, 0))
+def main():
+    for d in ("gen", "classes", "dex"): shutil.rmtree(f"{B}/{d}", ignore_errors=True); os.makedirs(f"{B}/{d}")
+    run(AAPT + ["compile", "--dir", f"{APP}/res", "-o", f"{B}/res.zip"]); c = AAPT + ["link", "-I", JAR, "--manifest", f"{APP}/AndroidManifest.xml", "-o", f"{B}/base.apk", "--java", f"{B}/gen", "--min-sdk-version", MIN, "--target-sdk-version", TARGET, "--auto-add-overlay", "-0", "wav", "-0", "ttf", "-0", "webp"]
+    if os.path.isdir(f"{APP}/assets"): c += ["-A", f"{APP}/assets"]
+    run(c + [f"{B}/res.zip"]); src = glob.glob(f"{APP}/src/**/*.java", recursive=True) + glob.glob(f"{B}/gen/**/*.java", recursive=True)
+    run(["javac", "-nowarn", "-Xlint:-options", "-encoding", "UTF-8", "-source", "8", "-target", "8", "-bootclasspath", f"{ROOT}/tools/stubs:{JAR}", "-d", f"{B}/classes"] + src)
+    cls = glob.glob(f"{B}/classes/**/*.class", recursive=True); run([sys.executable, f"{ROOT}/tools/strip_params.py"] + cls); run(D8 + ["--release", "--min-api", MIN, "--lib", JAR, "--output", f"{B}/dex"] + cls); shutil.copy(f"{B}/base.apk", f"{B}/raw.apk")
+    with zipfile.ZipFile(f"{B}/raw.apk", "a", zipfile.ZIP_DEFLATED) as z:
+        for d in sorted(glob.glob(f"{B}/dex/*.dex")): z.write(d, os.path.basename(d))
+    align(f"{B}/raw.apk", f"{B}/aligned.apk"); key = f"{ROOT}/signing/tapephone.p12"; pw = f"{ROOT}/signing/password.txt"
+    if not os.path.exists(key):
+        key = f"{ROOT}/build/test.p12"; pw = f"{ROOT}/build/test.txt"
+        if not os.path.exists(key): open(pw, "w").write("testonly"); run(["keytool", "-genkeypair", "-keystore", key, "-storetype", "PKCS12", "-storepass:file", pw, "-alias", "tapephone", "-keyalg", "RSA", "-keysize", "2048", "-validity", "9000", "-dname", "CN=Test"])
+    if SDK: run([f"{bt}/apksigner", "sign", "--ks", key, "--ks-pass", f"file:{pw}", "--ks-key-alias", "tapephone", "--out", OUT, f"{B}/aligned.apk"]); run([f"{bt}/apksigner", "verify", "-v", OUT])
+    else:
+        if not os.path.exists(f"{ROOT}/build/tools/SignApk.class"): os.makedirs(f"{ROOT}/build/tools", exist_ok=True); run(["javac", "-cp", bt, "-d", f"{ROOT}/build/tools", f"{ROOT}/tools/SignApk.java"])
+        run(["java", "-cp", f"{bt}:{ROOT}/build/tools", "SignApk", f"{B}/aligned.apk", OUT, key, "tapephone", pw])
+    print(OUT, os.path.getsize(OUT))
+main()

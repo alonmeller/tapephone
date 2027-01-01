@@ -1,0 +1,1 @@
+package android.graphics; public class BlurMaskFilter extends MaskFilter { public enum Blur{NORMAL,SOLID,OUTER,INNER} public BlurMaskFilter(float r,Blur b){ if(!(r>0)) throw new IllegalArgumentException("radius"); j="[\""+b+"\","+Sk.f(r)+"]"; } }

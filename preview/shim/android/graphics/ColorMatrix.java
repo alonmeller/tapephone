@@ -1,0 +1,1 @@
+package android.graphics; public class ColorMatrix { float[] m=new float[20]; public ColorMatrix(){ m[0]=m[6]=m[12]=m[18]=1; } public ColorMatrix(float[] x){ m=x.clone(); } public void setSaturation(float s){ float i=1-s,R=0.213f*i,G=0.715f*i,B=0.072f*i; m=new float[]{R+s,G,B,0,0,R,G+s,B,0,0,R,G,B+s,0,0,0,0,0,1,0}; } public float[] getArray(){return m;} }

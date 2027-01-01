@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">טייפון</string>
+  <string name="widget_about">טייפ קסטות שמראה ומפעיל את מה שמתנגן</string>
+  <string name="connect_title">נגיעה כאן</string>
+  <string name="connect_sub">מחברת את המוזיקה</string>
+  <string name="empty_title">קסטה ריקה</string>
+  <string name="empty_sub">מה שיתנגן יופיע כאן</string>
+  <string name="card_empty">עוד לא התנגן כלום</string>
+  <string name="card_past">אין תור מהאפליקציה. אלה האחרונים</string>
+  <string name="key0">הקודם</string><string name="key1">ניגון</string><string name="key2">השהיה</string><string name="key3">הבא</string>
+  <string name="strip">התא הנסתר</string>
+  <string name="open_bench">שולחן העיצוב</string>
+  <string name="full">מסך מלא</string>
+  <string name="swipe_hint">החלקה לצד מחליפה מקום</string>
+  <string-array name="tabs"><item>טייפ</item><item>קסטה</item><item>צבע</item><item>אור</item><item>מדבקות</item><item>זכוכית</item><item>כרטיס</item><item>עוד</item></string-array>
+
+  <string name="tape_auto">קסטה אחרת לכל אלבום</string>
+  <string name="tape_auto_sub">כשהאלבום מתחלף, נכנסת קסטה חדשה</string>
+  <string name="label_head">הכיתוב על הקסטה</string>
+  <string-array name="labels"><item>לפי הקסטה</item><item>טוש</item><item>דפוס</item></string-array>
+  <string name="cover">עטיפת האלבום על הקסטה</string>
+  <string name="cover_sub">מדבקה קטנה ליד שם השיר</string>
+
+  <string name="paint_none">הצבע המקורי</string><string name="paint_one">צבע</string>
+  <string name="paint_mix">לערבב צבע</string>
+  <string name="hue">גוון</string><string name="sat">עוצמה</string><string name="val">בהירות</string>
+
+  <string name="light_amt">כמה האור מורגש</string>
+  <string name="light_note">במסך מלא האור משתנה לפי המקום: מנורה על השולחן, שמש בחוף וניאון ברחוב.</string>
+
+  <string name="stick_note">נגיעה במדבקה מדביקה אותה על הטייפ. אפשר לגרור אותה, ועם שתי אצבעות להגדיל ולסובב.</string>
+  <string name="stick_remove">להוריד אותה</string><string name="stick_clear">להוריד את כולן</string><string name="stick_full">אין יותר מקום על הטייפ</string>
+
+  <string-array name="dirt"><item>אבק</item><item>טביעות אצבע</item><item>שריטות</item></string-array>
+  <string name="dirt_note">הלכלוך הוא רק על הזכוכית. עד הסוף ימינה, והזכוכית נקייה.</string>
+
+  <string-array name="cards"><item>לפי האלבום</item><item>מודפס</item><item>בכתב יד</item></string-array>
+  <string name="card_auto">להחליף לפי האלבום</string>
+  <string name="card_auto_sub">לחלק מהקסטות יש כרטיס מודפס ולחלק פתק</string>
+  <string name="card_note">נגיעה בקסטה פותחת את הכרטיס עם תור השירים. נגיעה בשיר קופצת אליו.</string>
+  <string-array name="sample"><item>לילה על החוף</item><item>כביש 90</item><item>אבק כוכבים</item><item>הגשם הראשון</item><item>מכתב מהדרום</item></string-array>
+
+  <string name="set_sound">צלילים ורטט</string>
+  <string name="set_clicks">קליק של מקשים</string>
+  <string name="set_volume">עוצמת הקליק</string>
+  <string name="set_motor">צליל הרצה</string><string name="set_motor_sub">במעבר בין שירים</string>
+  <string name="set_haptic">רטט קטן בלחיצה</string>
+  <string name="set_jump">מקשי הצדדים</string>
+  <string name="set_jump_note">בפודקאסטים ובספרים מוקלטים הם קופצים 15 שניות במקום להחליף שיר.</string>
+  <string-array name="jumps"><item>לפי התוכן</item><item>תמיד 15 שניות</item><item>תמיד שיר</item></string-array>
+  <string name="set_awake">המסך נשאר דלוק</string>
+  <string name="set_apps">קיצורים בתא הנסתר</string><string name="set_apps_note">עד ארבע אפליקציות.</string>
+  <string name="set_follow">לאילו אפליקציות להקשיב</string><string name="set_follow_note">אפליקציה כבויה לא תופיע על הקסטה.</string>
+  <string name="sleep">שלא יירדם</string><string name="sleep_note">אם אחרי כמה שעות הטייפ מפסיק להתעדכן, הטלפון הרדים אותו כדי לחסוך סוללה.</string><string name="sleep_go">להשאיר אותו ער</string>
+  <string name="about">על טייפון</string>
+  <string name="about_text">טייפון רואה רק מה מתנגן: שם, אמן, אלבום ועטיפה. אין לו גישה לאינטרנט, והכול נשאר בטלפון.</string>
+  <string name="add_widget">להוסיף למסך הבית</string>
+
+  <string name="step1">לחבר את המוזיקה</string>
+  <string name="step1_text">אנדרואיד מראה מה מתנגן רק לאפליקציות שקיבלו גישה להתראות. טייפון מבקש לא לקבל אף התראה, וקורא רק את פרטי השיר.</string>
+  <string name="step1_go">לפתוח את ההרשאה</string>
+  <string name="step1_blocked">כתוב שההגדרה מוגבלת?</string>
+  <string name="step1_help">כך אנדרואיד נזהר מאפליקציות שלא הגיעו מהחנות. נכנסים לפרטי האפליקציה, נוגעים בשלוש הנקודות למעלה, מאשרים הגדרות מוגבלות וחוזרים לכאן.</string>
+  <string name="step1_info">לפרטי האפליקציה</string>
+  <string name="step2">להניח את הטייפ על מסך הבית</string>
+  <string name="step2_text">אחר כך לחיצה ארוכה עליו מאפשרת למתוח אותו לכל גודל.</string>
+  <string name="pin_manual">לחיצה ארוכה על מסך הבית, וידג׳טים, טייפון</string>
+</resources>
