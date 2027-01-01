@@ -1,0 +1,10 @@
+// A pretend music app for the tests, built on the real Media3 library and its real rules about whom a player obeys.
+plugins { id 'com.android.application' version '8.13.0' }
+android {
+    namespace 'com.example.fakemusic'
+    compileSdk 36
+    defaultConfig { applicationId 'com.example.fakemusic'; minSdk 31; targetSdk 35; versionCode 1; versionName '1' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+dependencies { implementation 'androidx.media3:media3-session:1.11.1'; implementation 'androidx.media3:media3-exoplayer:1.11.1' }

@@ -1,0 +1,76 @@
+name: Music app test
+on:
+  push: { branches: [main, try] }
+  workflow_dispatch:
+jobs:
+  player:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - name: Build the pretend music app
+        run: |
+          A=test/media3/src/main/assets; mkdir -p $A && cp test/catalog/sample.json $A/ && python3 -c "
+          import wave; w = wave.open('$A/silence.wav', 'wb'); w.setnchannels(1); w.setsampwidth(1); w.setframerate(8000); w.writeframes(bytes([128]) * 8000 * 200); w.close()"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          gradle -p test/media3 assembleDebug --no-daemon -q && cp test/media3/build/outputs/apk/debug/*.apk fakemusic.apk && ls -la fakemusic.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: fakemusic, path: fakemusic.apk }
+  phone:
+    needs: player
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { edition: full, api: 33, size: 1080x2400, dpi: 420 }
+          - { edition: full, api: 36, size: 1440x3120, dpi: 560 }
+          - { edition: light, api: 35, size: 1080x2340, dpi: 450 }
+    timeout-minutes: 45
+    permissions: { contents: write }
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: fakemusic }
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Tools
+        run: |
+          (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg) > /dev/null 2>&1 || true; pip install --quiet --break-system-packages pillow; export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+          mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n phone -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_7
+          C=$ANDROID_AVD_HOME/phone.avd/config.ini; S=${{ matrix.size }}; sed -i '/^hw.lcd/d; /^skin/d; /^showDeviceFrame/d' $C
+          printf 'hw.lcd.width=%s\nhw.lcd.height=%s\nhw.lcd.density=%s\nskin.name=%s\nskin.path=%s\n' "${S%x*}" "${S#*x}" "${{ matrix.dpi }}" "$S" "$S" >> $C
+      - name: Build
+        run: export TAPE_CATALOG=http://127.0.0.1:8099/ TAPE_APPLE=com.example.fakemusic; if [ "${{ matrix.edition }}" = light ]; then export TAPE_LIGHT=1; fi; python3 tools/build.py app tapephone.apk
+      - name: Start the phone
+        run: |
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 4096 > emulator.log 2>&1 &
+          export PATH=$PATH:$ANDROID_HOME/platform-tools
+          adb wait-for-device && timeout 400 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          adb root && sleep 3 && adb wait-for-device
+          adb shell "setprop persist.sys.locale he-IL; stop; sleep 2; start"
+          sleep 20; timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'; sleep 45
+          adb shell input keyevent 82; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
+      - name: Try the app
+        run: export PATH=$PATH:$ANDROID_HOME/platform-tools; python3 tools/music_test.py ${{ matrix.edition }}
+      - name: Keep the pictures
+        if: always()
+        run: |
+          python3 - <<'P'
+          import glob, os
+          from PIL import Image
+          for f in glob.glob("shots/*.png"):
+              try: Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=85); os.remove(f)
+              except Exception as e: print(f, e)
+          P
+          tail -c 20000 emulator.log > shots/emulator.txt; B=phone-shots-music-${{ matrix.edition }}-${{ matrix.api }}; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b $B && git add -A
+          git -c user.name=phone -c user.email=phone@users.noreply.github.com commit -q -m "צילומים מהטלפון הווירטואלי"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" $B

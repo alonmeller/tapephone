@@ -4,3 +4,5 @@ preview/out/
 *.apk
 __pycache__/
 shots/
+.gradle/
+test/media3/src/main/assets/

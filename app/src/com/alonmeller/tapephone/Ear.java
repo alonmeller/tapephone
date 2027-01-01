@@ -37,6 +37,8 @@ final class Ear {
     void hush() { h.removeCallbacks(sure); doubt = false; sound = false; still = SystemClock.elapsedRealtime() + 2500; h.removeCallbacks(look); h.postDelayed(look, 900); } private long still;
     void key(int k) { long n = SystemClock.uptimeMillis(); am.dispatchMediaKeyEvent(new KeyEvent(n, n, KeyEvent.ACTION_DOWN, k, 0)); am.dispatchMediaKeyEvent(new KeyEvent(n, n, KeyEvent.ACTION_UP, k, 0)); }
 
+    /** A player that is tied to us told what it plays. */
+    void told(String p, String t, String a, String b, long l, long at, boolean on) { pkg = p; title = t; artist = a; album = b; dur = l; pos = at; posAt = saidAt = SystemClock.elapsedRealtime(); says = on; changed.run(); }
     private static String s(Intent i, String k) { String v = i.getStringExtra(k); return v == null ? "" : v.trim(); } private static long n(Intent i, String k) { Object v = i.getExtras() == null ? null : i.getExtras().get(k); return v instanceof Number ? ((Number) v).longValue() : 0; }
     private void hear(Intent i, boolean old) {
         String a = i.getAction(); if (a == null) return; boolean spot = a.startsWith(SP), was = says; if (i.hasExtra("playing")) says = i.getBooleanExtra("playing", false); if (old && !says) return; if (spot) pkg = Apps.SPOTIFY; else if (!was || pkg.equals(Apps.SPOTIFY)) pkg = "";

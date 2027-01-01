@@ -1,8 +1,10 @@
 package com.alonmeller.tapephone;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BlurMaskFilter;
@@ -12,13 +14,19 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.graphics.PixelFormat;
+import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.window.OnBackInvokedDispatcher;
 import com.alonmeller.tapephone.draw.DeckLayout;
 import com.alonmeller.tapephone.draw.Fonts;
@@ -35,30 +43,73 @@ public final class FullActivity extends Activity {
     /** Opens the Walkman and puts an album into it. */
     static void insert(Activity a, Library.Album b, String pkg) { album = b; albumApp = pkg; a.startActivity(new Intent(a, FullActivity.class).putExtra("shop", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); a.overridePendingTransition(R.anim.fade_in, R.anim.hold); }
     /** The music has started in its own app: back to the player. */
-    static void front(Context c) { if (shown == null) return; try { c.startActivity(new Intent(c, FullActivity.class).putExtra("back", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP)); } catch (RuntimeException ignored) { } shown.stage.postDelayed(() -> { if (shown == null || !shown.small()) return; try { for (android.app.ActivityManager.AppTask t : ((android.app.ActivityManager) c.getSystemService(ACTIVITY_SERVICE)).getAppTasks()) if (t.getTaskInfo().taskId == shown.getTaskId()) t.moveToFront(); } catch (RuntimeException ignored) { } }, 900); }
+    static void front(Context c) { if (shown == null || shown.gone) return; shown.wanted = true; if (shown.resumed && !shown.small()) { shown.lift(300); return; } try { c.startActivity(new Intent(c, FullActivity.class).putExtra("back", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION)); } catch (RuntimeException ignored) { } shown.stage.postDelayed(() -> { if (shown == null || !shown.small()) return; try { for (android.app.ActivityManager.AppTask t : ((android.app.ActivityManager) c.getSystemService(ACTIVITY_SERVICE)).getAppTasks()) if (t.getTaskInfo().taskId == shown.getTaskId()) t.moveToFront(); } catch (RuntimeException ignored) { } }, 900); }
     /** While the music app is in front, the Walkman waits as a small window in the corner. */
     private void shrink() { if (stage.scene != WALK || isInMultiWindowMode() || !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) return; try { int w = stage.getWidth(), h = Math.min(stage.getHeight(), (int) (w * 2.38f)); pip = enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder().setAspectRatio(new android.util.Rational(w, h)).build()); } catch (RuntimeException ignored) { } }
     /** Nobody waits for the small window any more. */
     static void tidy() { if (shown != null && shown.small()) shown.finish(); }
+    /** The music app may run behind the Walkman once the owner allowed this app to stay on top. */
+    static boolean over(Context c) { return android.provider.Settings.canDrawOverlays(c); }
+    /** gone: the owner went home or took a call while the music app was starting, so nothing of ours jumps to the front. */
+    private boolean gone, wanted, resumed, started, leaving; private Veil veil; private FrameLayout root, sheet; private void lift(long ms) { final Veil v = veil; if (v != null) stage.postDelayed(v::drop, ms); }
     private boolean pip; private boolean small() { return isInPictureInPictureMode() || (pip && stage.wide > 0 && stage.getWidth() < stage.wide * .6f); } @Override public void onPictureInPictureModeChanged(boolean in, android.content.res.Configuration k) { super.onPictureInPictureModeChanged(in, k); stage.invalidate(); if (!in) { pip = false; bars(); } }
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); shown = this; fromShop = getIntent().getBooleanExtra("shop", false); setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); Window w = getWindow(); w.setDecorFitsSystemWindows(false); WindowManager.LayoutParams a = w.getAttributes(); a.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; w.setAttributes(a); stage = new Stage(this); setContentView(stage); bars(); turn(stage.scene); if (b != null) album = null; take();
+        super.onCreate(b); shown = this; fromShop = getIntent().getBooleanExtra("shop", false); setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); Window w = getWindow(); w.setDecorFitsSystemWindows(false); WindowManager.LayoutParams a = w.getAttributes(); a.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; w.setAttributes(a); stage = new Stage(this); root = new FrameLayout(this); root.addView(stage); setContentView(root); bars(); turn(stage.scene); if (b != null) { album = null; getIntent().removeExtra("again"); } take();
         if (android.os.Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
     }
     private void bars() { WindowInsetsController k = getWindow().getInsetsController(); if (k != null) { k.hide(WindowInsets.Type.systemBars()); k.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); } }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (i.getBooleanExtra("shop", false)) fromShop = true; take(); }
-    private void take() { if (album == null) return; final Library.Album a = album; final String k = albumApp; album = null; stage.insert(a, k); }
+    private void take() { if (getIntent().getBooleanExtra("again", false)) { getIntent().removeExtra("again"); if (album == null) { stage.postDelayed(stage::again, 350); return; } } if (album == null) return; shut(); final Library.Album a = album; final String k = albumApp; album = null; stage.insert(a, k); }
     /** The Walkman is held upright, like the real one; the other places turn with the phone. */
     private void turn(int scene) { setRequestedOrientation(scene == WALK ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR); }
-    private void leave() { if (fromShop) startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); finish(); overridePendingTransition(R.anim.hold, R.anim.fade_out); }
-    @Override protected void onDestroy() { super.onDestroy(); if (shown != this) return; shown = null; Starter s = Starter.current(); if (s != null && s.state != Starter.PLAYING && !isChangingConfigurations()) s.stop(); }
-    private void back() { if (!(stage.scene == WALK ? stage.walk.closeCard() : stage.deck.closeCard())) leave(); } @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
+    private void leave() { leaving = true; if (fromShop) startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); finish(); overridePendingTransition(R.anim.hold, R.anim.fade_out); }
+    @Override protected void onDestroy() { super.onDestroy(); if (veil != null) { if (leaving) lift(500); else veil.drop(); } if (shown != this) return; shown = null; Starter s = Starter.current(); if (s != null && s.state != Starter.PLAYING && !isChangingConfigurations()) s.stop(); }
+    private void back() { if (sheet != null) shut(); else if (!(stage.scene == WALK ? stage.walk.closeCard() : stage.deck.closeCard())) leave(); } @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) bars(); }
-    @Override protected void onStart() { super.onStart(); stage.walk.start(); stage.live = true; if (stage.scene != WALK) stage.wakeDeck(); awake(); } @Override protected void onStop() { super.onStop(); stage.live = false; if (stage.deckOn) stage.deck.stop(); stage.deckOn = false; stage.walk.stop(); }
+    @Override protected void onStart() { super.onStart(); started = true; live(true); awake(); String k = MediaHub.get(this).insidePkg(); warm(this, k.isEmpty() ? Apps.player(this) : k); } @Override protected void onStop() { super.onStop(); started = false; if (veil == null) live(false); Tie.looseAll(20000); }
+    /** The player the next album will be asked from is woken while the owner is still choosing. */
+    static void warm(Context c, String k) { if (k != null && !k.equals(Apps.SPOTIFY) && !k.equals(Apps.YOUTUBE) && (MediaHub.full(c) || k.equals(Apps.APPLE))) Tie.hold(c, k); }
+    private void live(boolean on) { if (on) { stage.walk.start(); stage.live = true; if (stage.scene != WALK) stage.wakeDeck(); } else { stage.live = false; if (stage.deckOn) stage.deck.stop(); stage.deckOn = false; stage.walk.stop(); } }
+    @Override protected void onResume() { super.onResume(); resumed = true; gone = false; if (veil != null && wanted) lift(500); if (sheet != null && asks == ALLOW && over(this)) { shut(); stage.start(asked, askedOf, false); } } @Override protected void onPause() { super.onPause(); resumed = false; }
     private void awake() { if (Store.get(this).awake()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
     /** Shows the home screen, softened, behind the player. Phones that cannot do this get the album cover instead. */
     private void behind(boolean on) { if (behind == (on ? 1 : 0)) return; behind = on ? 1 : 0; setTranslucent(on); Window w = getWindow(); blur = on && getWindowManager().isCrossWindowBlurEnabled(); WindowManager.LayoutParams a = w.getAttributes(); if (blur) { w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); a.setBlurBehindRadius((int) (34 * getResources().getDisplayMetrics().density)); } else { w.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); a.setBlurBehindRadius(0); } w.setAttributes(a); }
+
+    // ---- what the owner has to decide -----------------------------------------------------
+    private static final int ALLOW = 1, SHY = 2, SPOT = 3; private int asks; private Library.Album asked; private String askedOf;
+    private boolean shut() { if (sheet == null) return false; root.removeView(sheet); sheet = null; asks = 0; return true; }
+    private void line(LinearLayout b, String s, float size, int col, boolean bold, int below) { int d = (int) getResources().getDisplayMetrics().density; b.addView(Ui.margin(Ui.text(this, s, size, col, bold), 0, 0, 0, below * d)); }
+    /** A note under the Walkman, instead of a music app that suddenly fills the screen. */
+    private void ask(int why, Library.Album a, String k) {
+        shut(); asks = why; asked = a; askedOf = k; float d = getResources().getDisplayMetrics().density; Ui.Tone t = new Ui.Tone(this); String n = Apps.label(this, k); LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); b.setBackgroundColor(t.tray); b.setClickable(true); int p = (int) (20 * d); b.setPadding(p, p, p, p + (int) (14 * d));
+        line(b, getString(why == ALLOW ? R.string.over_title : why == SPOT ? R.string.spot_title : R.string.shy_title, n), 20, t.ink, true, 5); line(b, getString(why == ALLOW ? R.string.over_text : why == SPOT ? R.string.spot_why : MediaHub.full(this) ? R.string.shy_text : R.string.shy_light, n), 15.5f, t.soft, false, 14);
+        b.addView(new Ui.Button(this, t, getString(why == ALLOW ? R.string.over_go : why == SPOT ? R.string.spot_go : R.string.shy_again), true, () -> { if (why == ALLOW) Setup.over(this); else if (why == SPOT) { shut(); startActivity(new Intent(this, SpotActivity.class)); } else { shut(); stage.start(a, k, false); } }), Ui.lp(-1, -2, 0));
+        b.addView(Ui.margin(new Ui.Button(this, t, getString(why == SHY ? R.string.shy_open : R.string.over_once, n), false, () -> { shut(); stage.start(a, k, true); }), 0, (int) (7 * d), 0, 0)); sheet = new FrameLayout(this); sheet.setBackgroundColor(0x73000000); sheet.setOnClickListener(v -> shut()); sheet.addView(b, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM)); root.addView(sheet, new FrameLayout.LayoutParams(-1, -1)); b.setTranslationY(260 * d); b.animate().translationY(0).setDuration(240).start();
+    }
+
+    /**
+     * The same picture in a window over everything, for the few seconds in which a music app has to be open to start. The owner goes on seeing the Walkman,
+     * and its keys work. It goes away when the Walkman itself is in front again, and at once when the owner goes home or the phone rings.
+     */
+    private final class Veil extends View {
+        private final WindowManager wm; private final WindowManager.LayoutParams p; private Runnable first; private boolean up; private final long from = SystemClock.elapsedRealtime(); private final android.media.AudioManager audio = (android.media.AudioManager) FullActivity.this.getSystemService(AUDIO_SERVICE);
+        private final BroadcastReceiver home = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { away(); } };
+        private final Runnable watch = new Runnable() { @Override public void run() { if (!up) return; int m = audio.getMode(); if (m == android.media.AudioManager.MODE_RINGTONE || m == android.media.AudioManager.MODE_IN_CALL || SystemClock.elapsedRealtime() - from > 22000) away(); else postDelayed(this, 400); } };
+        Veil() {
+            super(createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)); wm = (WindowManager) getContext().getSystemService(WINDOW_SERVICE); int f = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED | (Store.get(FullActivity.this).awake() ? WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON : 0);
+            p = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, f, PixelFormat.OPAQUE); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; p.setFitInsetsTypes(0); p.screenOrientation = getRequestedOrientation(); p.setTitle("Tapephone"); setContentDescription(getString(R.string.full));
+        }
+        boolean show(Runnable r) { first = r; wanted = false; try { wm.addView(this, p); } catch (RuntimeException e) { Diary.add("cannot stay on top: " + e.getMessage()); return false; } up = true; IntentFilter f = new IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS"); if (android.os.Build.VERSION.SDK_INT >= 33) FullActivity.this.getApplicationContext().registerReceiver(home, f, Context.RECEIVER_NOT_EXPORTED); else FullActivity.this.getApplicationContext().registerReceiver(home, f); postDelayed(watch, 400); return true; }
+        void drop() { if (!up) return; up = false; removeCallbacks(watch); try { getApplicationContext().unregisterReceiver(home); } catch (RuntimeException ignored) { } try { wm.removeViewImmediate(this); } catch (RuntimeException ignored) { } if (veil == this) veil = null; if (!started) live(false); }
+        private void away() { if (!up) return; Diary.add("the owner went away"); gone = true; drop(); }
+        private void hide() { WindowInsetsController k = getWindowInsetsController(); if (k != null) { k.hide(WindowInsets.Type.systemBars()); k.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); } }
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); hide(); if (android.os.Build.VERSION.SDK_INT >= 33) { android.window.OnBackInvokedDispatcher o = findOnBackInvokedDispatcher(); if (o != null) o.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, FullActivity.this::back); } } @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hide(); }
+        @Override public boolean dispatchKeyEvent(KeyEvent e) { if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) back(); return true; } return super.dispatchKeyEvent(e); }
+        private float zoom() { return stage.wide <= 0 ? 1 : Math.max(getWidth() / (float) stage.wide, getHeight() / (float) stage.high); } private float dx() { return (getWidth() - stage.wide * zoom()) / 2; } private float dy() { return (getHeight() - stage.high * zoom()) / 2; }
+        @Override protected void onDraw(Canvas g) { g.drawColor(0xFF0B0A09); g.save(); g.translate(dx(), dy()); g.scale(zoom(), zoom()); stage.draw(g); g.restore(); if (first != null) { Runnable r = first; first = null; postDelayed(r, 120); } }
+        @Override public boolean onTouchEvent(MotionEvent e) { MotionEvent c = MotionEvent.obtain(e); Matrix q = new Matrix(); q.setScale(1 / zoom(), 1 / zoom()); q.preTranslate(-dx(), -dy()); c.transform(q); stage.onTouchEvent(c); c.recycle(); return true; }
+    }
 
     private final class Stage extends View implements LiveDeck.Host, Walkman.Host {
         final LiveDeck deck; final Walkman walk; private final Bitmap[] pic = new Bitmap[COUNT]; private final boolean[] asked = new boolean[COUNT]; private final ExecutorService io = Executors.newSingleThreadExecutor(); private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG); private final Matrix m = new Matrix(); private final float d; private int scene; private float drag, ox, oy, sx, sy; private boolean swiping, settling, held; private long setFrom; private float setStart, setEnd; private int setTo; private VelocityTracker vt; private Bitmap shade; private int shadeFor = -1; private float shadeX, shadeY, shadeK = 1; private long hintAt; private Bitmap coverSoft, coverOf;
@@ -112,12 +163,21 @@ public final class FullActivity extends Activity {
         }
         /** An album arrives from the shelf: the lid is open, the cassette falls in, the lid shuts and the music starts. */
         void insert(Library.Album a, String pkg) {
-            if (scene != WALK) { scene = WALK; drag = 0; settling = false; Store.get(getContext()).p.edit().putInt("place", WALK).apply(); behind(false); turn(WALK); } hintAt = 0; walk.await(); final Starter[] s = {null}; final boolean[] in = {false}; if (pkg != null) s[0] = Starter.play(getContext(), a, pkg, (st, k) -> { if (st == Starter.NEEDED && in[0]) openPlayer(); invalidate(); });
-            Covers.get(getContext()).want(a, b -> { MediaHub.get(getContext()).insert(a, pkg, b); walk.insert(a, b, () -> { in[0] = true; if (s[0] != null && s[0].state == Starter.NEEDED) openPlayer(); else if (pkg == null) android.widget.Toast.makeText(getContext(), R.string.no_player, android.widget.Toast.LENGTH_LONG).show(); }); });
+            if (scene != WALK) { scene = WALK; drag = 0; settling = false; Store.get(getContext()).p.edit().putInt("place", WALK).apply(); behind(false); turn(WALK); } hintAt = 0; walk.await(); in = false; if (pkg != null) { mine = a; minePkg = pkg; Starter.play(getContext(), a, pkg, false, this::state); }
+            Covers.get(getContext()).want(a, b -> { MediaHub.get(getContext()).insert(a, pkg, b); walk.insert(a, b, () -> { in = true; Starter s = Starter.current(); if (s != null) state(s.state); else if (pkg == null) android.widget.Toast.makeText(getContext(), R.string.no_player, android.widget.Toast.LENGTH_LONG).show(); }); });
         }
+        /** The cassette is in and the lid is shut. */ private boolean in = true; private Library.Album mine; private String minePkg;
+        void start(Library.Album a, String k, boolean seen) { if (a == null || k == null) return; in = true; mine = a; minePkg = k; Starter.play(getContext(), a, k, seen, this::state); invalidate(); }
+        private void state(int st) { if (st == Starter.NEEDED && in) openPlayer(); else if (st == Starter.FAILED) { ask(SHY, mine, minePkg); if (!resumed) front(getContext()); else lift(200); } invalidate(); }
+        @Override public void invalidate() { super.invalidate(); if (veil != null) veil.invalidate(); }
         /** The music app did not answer the play key: put its album on again. */
-        @Override public void again() { MediaHub m = MediaHub.get(getContext()); Library.Album a = m.inside(); String k = m.track().pkg; if (!Apps.has(getContext(), k)) k = Apps.player(getContext()); if (a == null || k == null) return; final String p = k; Starter.play(getContext(), a, p, (st, x) -> { if (st == Starter.NEEDED) openPlayer(); invalidate(); }); }
-        @Override public void openPlayer() { Starter s = Starter.current(); if (s == null) return; shrink(); s.open(); } @Override public void ejected() { if (!fromShop) fromShop = true; leave(); } @Override public void access() { startActivity(new Intent(getContext(), MainActivity.class).putExtra("setup", true)); finish(); }
+        @Override public void again() { MediaHub m = MediaHub.get(getContext()); Library.Album a = m.inside(); String k = m.insidePkg(); if (!Apps.has(getContext(), k)) k = Apps.player(getContext()); if (!m.track().playing()) start(a, k, false); }
+        /** The music app has to be open to start: behind the Walkman where that is allowed, in view only when the owner says so. */
+        @Override public void openPlayer() {
+            Starter s = Starter.current(); if (s == null || s.state == Starter.BEHIND || veil != null) return; if (s.seen || s.pkg.equals(Apps.YOUTUBE)) { shrink(); s.open(false); return; }
+            boolean can = s.blind(); if (can && over(getContext()) && !isInMultiWindowMode()) { veil = new Veil(); if (veil.show(() -> { if (Starter.current() == s) s.open(true); else lift(0); })) return; veil = null; } s.stop(); ask(s.pkg.equals(Apps.SPOTIFY) ? SPOT : can && !over(getContext()) ? ALLOW : SHY, s.album, s.pkg);
+        }
+        @Override public void ejected() { if (!fromShop) fromShop = true; Starter.cancel(getContext()); leave(); } @Override public void access() { startActivity(new Intent(getContext(), MainActivity.class).putExtra("setup", true)); finish(); }
         @Override public void redraw() { postInvalidateOnAnimation(); } @Override public void fullKey() { if (!MediaHub.allowed(getContext())) startActivity(new Intent(getContext(), MainActivity.class)); finish(); } @Override public void openApp(String k) { Intent i = getPackageManager().getLaunchIntentForPackage(k); if (i != null) { startActivity(i); finish(); } } @Override public void stickersMoved(Look k) { } @Override public void stickerPicked(int i) { }
         @Override protected void onDetachedFromWindow() { super.onDetachedFromWindow(); io.shutdown(); }
     }

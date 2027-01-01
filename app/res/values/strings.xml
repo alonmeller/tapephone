@@ -81,9 +81,23 @@
   <string name="touch_album">מתחילים את האלבום ב-%1$s, והווקמן חוזר לבד</string>
   <string name="playing_now">מתנגן עכשיו</string>
   <string name="set_start">איך אלבום מתחיל</string><string name="set_auto">להתחיל לבד</string><string name="set_auto_sub">האפליקציה מחפשת את האלבום לפי השם ומנגנת. אם יוצא לא האלבום הנכון, מכבים כאן: ייפתח האלבום המדויק, ונוגעים בניגון.</string>
-  <string name="spot_head">שמות שירים מספוטיפיי</string><string name="spot_text">ספוטיפיי יכולה לספר לווקמן איזה שיר מתנגן. בהגדרות שלה מדליקים את Device broadcast status.</string>
   <string name="about_light">טייפון לא רואה מה קורה באפליקציות אחרות. הוא יודע איזה אלבום הכנסת, שומע אם יש מוזיקה, ולוחץ על מקשי הנגינה כמו אוזניות. לרשת הוא פונה רק כדי להביא אלבומים, שירים ועטיפות מהקטלוג הפתוח של iTunes.</string>
   <string name="walk_connect">לחבר מוזיקה</string>
   <string name="step2_later">לא עכשיו</string>
   <string name="metal_head">המתכת של הווקמן</string><string name="strip_head">מדבקת השם</string>
+  <string name="over_step">שהווקמן יישאר מלפנים</string>
+  <string name="over_step_text">אם אפליקציית המוזיקה חייבת להיפתח כדי להתחיל, הווקמן יסתיר אותה ותראה רק אותו. לשם כך אנדרואיד צריך אישור אחד, פעם אחת. ברשימה שתיפתח נוגעים בטייפון ומדליקים.</string>
+  <string name="over_title">שהווקמן יישאר מלפנים</string><string name="over_text">%1$s צריכה להיפתח כדי להתחיל. עם אישור אחד, פעם אחת, זה יקרה מאחורי הווקמן. ברשימה שתיפתח נוגעים בטייפון ומדליקים.</string>
+  <string name="over_go">לתת את האישור</string><string name="over_once">לפתוח את %1$s הפעם</string>
+  <string name="shy_title">%1$s לא התחילה לנגן</string><string name="shy_text">אפשר לנסות שוב, או לפתוח אותה ולגעת בניגון. הווקמן יחזור לבד.</string>
+  <string name="shy_light">אפשר לנסות שוב, או לפתוח אותה ולגעת בניגון, והווקמן יחזור לבד. אחרי התקנה אחת דרך המק, הווקמן יכול לבקש ממנה כל אלבום בשקט.</string>
+  <string name="shy_again">לנסות שוב</string><string name="shy_open">לפתוח את %1$s</string>
+  <string name="diary_head">אם אלבום לא מתחיל</string><string name="diary_text">כאן רשום מה קרה באלבום האחרון שהכנסת. אפשר להעתיק ולשלוח למי שמתקן את הווקמן.</string><string name="diary_copy">להעתיק את הרישום</string><string name="diary_done">הועתק</string>
+  <string name="spot_title">לחבר את ספוטיפיי</string><string name="spot_why">אחרי חיבור אחד, ספוטיפיי תנגן מאחורי הווקמן בלי להיפתח.</string><string name="spot_go">לחבר</string>
+  <string name="copy">להעתיק</string><string name="spot_page">ספוטיפיי מאחורי הווקמן</string><string name="spot_intro">ספוטיפיי מרשה לאפליקציה אחרת לנגן בה רק אחרי הרשמה אחת, בחינם, למי שיש לו פרימיום.</string><string name="spot_on">ספוטיפיי מחוברת. אלבומים שבוחרים בה מתנגנים בלי לפתוח אותה.</string>
+  <string name="spot_a">להירשם באתר של ספוטיפיי</string><string name="spot_a_text">נכנסים עם חשבון הספוטיפיי הרגיל ולוחצים Create app. מעתיקים לשם את השורות האלה, מסמנים Web API ו-Android, מאשרים את התנאים ושומרים.</string>
+  <string name="spot_name">App name וגם App description</string><string name="spot_back">Redirect URI</string><string name="spot_pack">Android package name</string><string name="spot_mark">SHA1 fingerprint</string><string name="spot_site">לפתוח את האתר</string>
+  <string name="spot_b">להדביק כאן את ה-Client ID</string><string name="spot_b_text">הוא מופיע בדף האפליקציה שנוצרה. ה-Client secret לא נחוץ, ולא מדביקים אותו כאן.</string><string name="spot_note">אם ספוטיפיי כותבת שהחשבון לא רשום, מוסיפים את השם והמייל שלך באותו אתר, תחת User Management.</string>
+  <string name="spot_bad">Client ID הוא 32 ספרות ואותיות באנגלית. כדאי להעתיק אותו שוב מהאתר.</string><string name="spot_wait">מתחבר לספוטיפיי</string><string name="spot_fail">ספוטיפיי לא אישרה את החיבור: %1$s</string><string name="spot_browser">אין בטלפון דפדפן שפותח את האתר</string><string name="spot_done">סיום</string><string name="spot_forget">לנתק את ספוטיפיי</string>
+  <string name="spot_open">חיבור ספוטיפיי</string>
 </resources>
