@@ -42,7 +42,7 @@ def burst(name, k=8):
 def fake(**k): a = ["shell", "am", "start", "-n", "com.example.fakeplayer/.FakeActivity"]; [a.extend(["--ez" if isinstance(v, bool) else "--ei", x, str(v).lower()]) for x, v in k.items()]; sh(*a); time.sleep(1.5)
 
 say(sh("shell", "getprop", "ro.build.version.release"), sh("shell", "wm", "size"), sh("shell", "wm", "density"), sh("shell", "getprop", "persist.sys.locale"))
-say(sh("install", "-r", "-g", "tapephone.apk")); say(sh("install", "-r", "-g", "fake.apk")); sh("logcat", "-c"); sh("shell", "settings", "put", "global", "hide_error_dialogs", "1"); sh("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS"); say("apps", [l[8:] for l in sh("shell", "pm", "list", "packages").splitlines() if re.search("youtube|spotify|music|podcast", l)])
+say(sh("install", "-r", "-g", "tapephone.apk")); say(sh("install", "-r", "-g", "fake.apk")); sh("logcat", "-c"); sh("shell", "settings", "put", "global", "hide_error_dialogs", "1"); sh("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); sh("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS"); say("apps", [l[8:] for l in sh("shell", "pm", "list", "packages").splitlines() if re.search("youtube|spotify|music|podcast", l)])
 # 1. first run, before access is given
 sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(7); shot("first_run"); r = dump(); check(find(text="לחבר את המוזיקה", r=r) is not None, "setup card is shown before access")
 sh("shell", "cmd", "notification", "allow_listener", f"{PK}/{PK}.TapeListener"); time.sleep(1); fake(); sh("shell", "am", "start", "-n", f"{PK}/.MainActivity"); time.sleep(5); shot("bench_connected")

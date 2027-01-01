@@ -57,7 +57,7 @@ public final class MediaHub {
         final MediaController mc; long since; boolean was;
         Watch(MediaController m) { mc = m; was = Track.isPlaying(m.getPlaybackState()); since = was ? SystemClock.elapsedRealtime() : 0; m.registerCallback(this, h); } void off() { mc.unregisterCallback(this); }
         @Override public void onPlaybackStateChanged(PlaybackState s) { boolean now = Track.isPlaying(s); if (now && !was) since = SystemClock.elapsedRealtime(); was = now; pick(); if (is(mc)) soon(); }
-        @Override public void onMetadataChanged(MediaMetadata m) { if (cur == null) pick(); if (is(mc)) soon(); } @Override public void onQueueChanged(List<MediaSession.QueueItem> q) { if (is(mc)) soon(); }
+        @Override public void onMetadataChanged(MediaMetadata m) { pick(); if (is(mc)) soon(); } @Override public void onQueueChanged(List<MediaSession.QueueItem> q) { if (is(mc)) soon(); }
         @Override public void onSessionDestroyed() { off(); watches.remove(mc.getSessionToken()); if (is(mc)) { cur = null; pick(); soon(); } }
     }
     private boolean is(MediaController m) { return cur != null && cur.getSessionToken().equals(m.getSessionToken()); }
@@ -68,9 +68,11 @@ public final class MediaHub {
         for (MediaController m : list) { if (muted.contains(m.getPackageName()) || m.getPackageName().equals(c.getPackageName())) continue; Watch w = old.remove(m.getSessionToken()); watches.put(m.getSessionToken(), w != null ? w : new Watch(m)); } for (Watch w : old.values()) w.off();
         if (cur != null && !watches.containsKey(cur.getSessionToken())) cur = null; pick(); soon();
     }
+    /** Assistants, calls and half-started players also open sessions; only one that names what it plays gets the deck. */
+    private static boolean named(MediaController m) { MediaMetadata d = m.getMetadata(); return d != null && !(s(d.getText(MediaMetadata.METADATA_KEY_TITLE)) + s(d.getText(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)) + s(d.getDescription().getTitle())).isEmpty(); }
     /** The app that started playing last wins; a paused app keeps the deck until another one plays. */
     private void pick() {
-        Watch best = null; for (Watch w : watches.values()) if (w.was && (best == null || w.since > best.since)) best = w; if (best == null && cur == null) for (Watch w : watches.values()) if (w.mc.getMetadata() != null && (best == null || w.mc.getPackageName().equals(track.pkg))) best = w;
+        Watch best = null; for (Watch w : watches.values()) if (w.was && named(w.mc) && (best == null || w.since > best.since)) best = w; if (best == null && cur == null) for (Watch w : watches.values()) if (named(w.mc) && (best == null || w.mc.getPackageName().equals(track.pkg))) best = w;
         if (best != null && !is(best.mc)) { cur = best.mc; soon(); }
     }
     private boolean queued; private final Runnable read = () -> { queued = false; refresh(); };
@@ -88,7 +90,9 @@ public final class MediaHub {
         int j = store.jump(); t.jump = j == 1 || (j == 0 && (Apps.talk(t.pkg) || (t.actions != 0 && !t.can(PlaybackState.ACTION_SKIP_TO_NEXT) && !t.can(PlaybackState.ACTION_SKIP_TO_PREVIOUS) && t.can(PlaybackState.ACTION_SEEK_TO))));
         String key = t.songKey(); if (art instanceof Bitmap) { if (art != rawArt || !key.equals(artFor)) { smallArt = small((Bitmap) art); rawArt = art; } t.art = smallArt; } else { boolean same = key.equals(was.songKey()); t.art = same ? was.art : null; if (!same && art instanceof String && !((String) art).isEmpty()) fetch((String) art, key); rawArt = null; } artFor = key; publish(was, t);
     }
-    private void publish(Track was, Track t) { track = t; boolean song = !t.songKey().equals(was.songKey()), art = t.art != was.art; if (!t.empty() && (song || t.state != was.state)) store.saveTrack(t); if (song && t.alive) store.remember(t); if (art || song) { final Bitmap b = t.art; io.execute(() -> store.saveArt(b)); } for (Listener l : ls) l.onTrack(was, t); }
+    /** Players report their position again and again; only something that can be seen is passed on. */
+    private static boolean same(Track a, Track b) { return a.state == b.state && a.alive == b.alive && a.jump == b.jump && a.art == b.art && a.dur == b.dur && a.queueId == b.queueId && a.qkey() == b.qkey() && a.songKey().equals(b.songKey()) && Math.abs(a.position() - b.position()) < 1500; }
+    private void publish(Track was, Track t) { if (same(was, t)) { t.queue = was.queue; track = t; return; } if (was.qkey() == t.qkey()) t.queue = was.queue; track = t; boolean song = !t.songKey().equals(was.songKey()), art = t.art != was.art; if (!t.empty() && (song || t.state != was.state)) store.saveTrack(t); if (song && t.alive) store.remember(t); if (art || song) { final Bitmap b = t.art; io.execute(() -> store.saveArt(b)); } for (Listener l : ls) l.onTrack(was, t); }
     private static Bitmap small(Bitmap b) { try { Bitmap s = b.getConfig() == Bitmap.Config.HARDWARE || b.getConfig() == null ? b.copy(Bitmap.Config.ARGB_8888, false) : b; int n = Math.max(s.getWidth(), s.getHeight()); if (n > 560) { float k = 560f / n; return Bitmap.createScaledBitmap(s, Math.max(1, Math.round(s.getWidth() * k)), Math.max(1, Math.round(s.getHeight() * k)), true); } return s.copy(Bitmap.Config.ARGB_8888, false); } catch (Throwable e) { return null; } }
     private void fetch(String uri, String key) { Uri u = Uri.parse(uri); String k = u.getScheme(); if (!ContentResolver.SCHEME_CONTENT.equals(k) && !ContentResolver.SCHEME_ANDROID_RESOURCE.equals(k) && !ContentResolver.SCHEME_FILE.equals(k)) return; io.execute(() -> { Bitmap b = null; try (InputStream in = c.getContentResolver().openInputStream(u)) { b = BitmapFactory.decodeStream(in); } catch (Throwable ignored) { } final Bitmap s = b == null ? null : small(b); if (s != null) h.post(() -> { if (track.songKey().equals(key) && track.art == null) { Track was = track, t = clone(was); t.art = s; publish(was, t); } }); }); }
     private static Track clone(Track o) { Track t = new Track(); t.pkg = o.pkg; t.title = o.title; t.artist = o.artist; t.album = o.album; t.art = o.art; t.dur = o.dur; t.pos = o.pos; t.posAt = o.posAt; t.speed = o.speed; t.state = o.state; t.actions = o.actions; t.queue = o.queue; t.queueId = o.queueId; t.alive = o.alive; t.jump = o.jump; return t; }

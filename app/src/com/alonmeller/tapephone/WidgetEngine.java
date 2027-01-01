@@ -107,7 +107,7 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
 
     // ---- what changed -------------------------------------------------------------------------
     private void follow(W w, Track t) {
-        boolean song = !t.songKey().equals(w.song), other = !t.tapeKey().equals(w.tapeKey), art = t.art != w.art; if (other || song || (art && w.k.cover)) tape(w, t, other && screen); w.art = t.art; keys(w, t); w.latch = -1; if (w.drawer) lcd(w, t); if (w.card && (song || art || t.queue != w.queue)) { int a = Play.active(t); card(w, t, song && a >= 0 ? a / w.cl.perPage : w.ci.page); } render(w);
+        boolean song = !t.songKey().equals(w.song), other = !t.tapeKey().equals(w.tapeKey), art = t.art != w.art; if (other || song || (art && w.k.cover)) tape(w, t, other && screen); w.art = t.art; keys(w, t); if (w.latch == held(t)) w.latch = -1; if (w.drawer) lcd(w, t); if (w.card && (song || art || t.queue != w.queue)) { int a = Play.active(t); card(w, t, song && a >= 0 ? a / w.cl.perPage : w.ci.page); } render(w);
     }
     private void moving(W w, boolean packs) {
         if (!w.ready) return; Track t = hub.track(); boolean ch = false; if (w.drawer) { lcd(w, t); ch = true; }
@@ -125,13 +125,15 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
         Track t = hub.track(); DeckLayout L = w.L; RemoteViews v = views(R.layout.w_deck); long now = SystemClock.elapsedRealtime(); v.setViewLayoutWidth(R.id.stage, w.dw, DIP); v.setViewLayoutHeight(R.id.stage, w.dh, DIP); img(v, R.id.base, w.base); at(v, R.id.bay, w, L.window, 0, 0); at(v, R.id.glass, w, L.window, 0, 0); img(v, R.id.glass, w.glass); at(v, R.id.tapTape, w, L.window, 0, 0);
         RemoteViews n = views(R.layout.w_tape); img(n, R.id.tapeOld, w.tapeOld); img(n, R.id.tapeNew, w.tape); v.removeAllViews(R.id.tapeHost); v.addStableView(R.id.tapeHost, n, w.swap); reels(w, v, t, now);
         float sp = Painter.stripPad(L), q = Painter.lampR(L), m = 5 * L.d; at(v, R.id.strip, w, new RectF(L.strip.left - sp, L.strip.top - sp, L.strip.right + sp, L.strip.bottom + sp), 0, 0); img(v, R.id.strip, w.drawer ? w.strip1 : w.strip0); at(v, R.id.lamp, w, new RectF(L.ledX - q, L.ledY - q, L.ledX + q, L.ledY + q), 0, 0); img(v, R.id.lamp, w.lamp);
-        int latch = w.latch >= 0 ? w.latch : t.state == Track.PLAYING ? 1 : t.state == Track.PAUSED && t.alive ? 2 : 0; v.setViewVisibility(R.id.lamp, latch == 1 ? View.VISIBLE : View.GONE); for (int i = 0; i < 4; i++) { at(v, KBOX[i], w, L.keys[i], 0, 0); img(v, KEY[i], w.held == i || (latch == 1 && i == 1) || (latch == 2 && i == 2) ? w.dn[i] : w.up[i]); }
+        int latch = w.latch >= 0 ? w.latch : held(t); v.setViewVisibility(R.id.lamp, latch == 1 ? View.VISIBLE : View.GONE); for (int i = 0; i < 4; i++) { at(v, KBOX[i], w, L.keys[i], 0, 0); img(v, KEY[i], w.held == i || (latch == 1 && i == 1) || (latch == 2 && i == 2) ? w.dn[i] : w.up[i]); }
         at(v, R.id.tapBrand, w, L.brand, 0, 0); at(v, R.id.tapFull, w, new RectF(L.full.left - m, L.full.top - m, L.full.right + m, L.full.bottom + m), 0, 0);
         v.setOnClickPendingIntent(R.id.strip, tap(w, "strip", 0)); v.setOnClickPendingIntent(KEY[0], tap(w, "prev", 0)); v.setOnClickPendingIntent(KEY[1], t.alive ? tap(w, "play", 0) : screen(w, "wake", WakeActivity.class)); v.setOnClickPendingIntent(KEY[2], tap(w, "pause", 0)); v.setOnClickPendingIntent(KEY[3], tap(w, "next", 0)); v.setOnClickPendingIntent(R.id.tapFull, screen(w, "full", FullActivity.class)); v.setOnClickPendingIntent(R.id.tapBrand, screen(w, "bench", MainActivity.class)); v.setOnClickPendingIntent(R.id.tapTape, w.allowed ? tap(w, "tape", 0) : screen(w, "bench", MainActivity.class)); v.setContentDescription(R.id.tapTape, t.empty() ? c.getString(R.string.app_name) : t.title + (t.artist.isEmpty() ? "" : ", " + t.artist));
         at(v, R.id.drawerBox, w, L.drawer, 0, 0); v.removeAllViews(R.id.drawerBox); if (w.drawer && w.lcdB != null) v.addStableView(R.id.drawerBox, drawerView(w), w.drawerId); else if (w.lcdOut != null) { n = views(R.layout.w_drawer_out); img(n, R.id.partOut, w.lcdOut); v.addStableView(R.id.drawerBox, n, w.drawerId); }
         at(v, R.id.cardBox, w, L.card, 0, 0); v.removeAllViews(R.id.cardBox); if (w.card && w.cardB != null) v.addStableView(R.id.cardBox, cardView(w), w.cardId); else if (w.cardOut != null) { n = views(R.layout.w_card_out); img(n, R.id.partOut, w.cardOut); v.addStableView(R.id.cardBox, n, w.cardId); }
         awm.updateAppWidget(w.id, v);
     }
+    /** Which key stays down: play, pause, or none. */
+    private static int held(Track t) { return t.state == Track.PLAYING ? 1 : t.state == Track.PAUSED && t.alive ? 2 : 0; }
     private void reels(W w, RemoteViews v, Track t, long now) {
         DeckLayout L = w.L; Tapes.Style s = Play.tape(w.k, t); int big = TapeArt.bigHub(s) ? 1 : 0, l = -1, r = -1; if (now < w.swapTill) { } else if (now < w.windTill) l = r = w.windBack ? 4 : 3; else if (t.playing()) { l = speed(TapeArt.pack(true, t.fraction())); r = speed(TapeArt.pack(false, t.fraction())); } float bw = L.body.width(), bh = L.body.height(), fy = (L.hubY() - L.body.top) / bh;
         for (int b = 0; b < 2; b++) for (int i = 0; i < 10; i++) { boolean on = b == big && l >= 0 && (i < 5 ? i == l : i - 5 == r); int id = REEL[b][i]; v.setViewVisibility(id, on ? View.VISIBLE : View.GONE); if (!on) continue; float z = (b == 1 ? TapeArt.BIG : TapeArt.HUB) * L.mm(), x = L.hubX(i < 5), y = L.hubY(); at(v, id, w, new RectF(x - z, y - z, x + z, y + z), L.window.left, L.window.top); v.setColorStateList(id, "setIndeterminateTintList", ColorStateList.valueOf(Look.times(s.hub, w.k.at((x - L.body.left) / bw, fy, bw, bh)))); }
@@ -152,7 +154,7 @@ public final class WidgetEngine implements MediaHub.Listener, Store.Change {
     // ---- touches ------------------------------------------------------------------------------
     /** Runs on the main thread, straight from the tap. */
     void tap(int id, String cmd, int arg) {
-        Sounds s = Sounds.get(c); hub.start(); Track t = hub.track(); Handler ui = new Handler(c.getMainLooper());
+        Sounds s = Sounds.get(c); if (!hub.running()) hub.start(); Track t = hub.track(); Handler ui = new Handler(c.getMainLooper());
         switch (cmd) {
             case "prev": case "next": { boolean f = cmd.equals("next"); s.play(s.down); s.tick(); on(id, w -> press(w, f ? 3 : 0, !f)); hub.skip(f); ui.postDelayed(() -> s.play(s.up), 110); s.play(s.wind); break; }
             case "play": case "pause": s.play(cmd.equals("play") == t.playing() ? s.up : s.down); s.tick(); on(id, w -> { w.latch = t.playing() ? 2 : 1; render(w); after(w, 1700, () -> { if (w.latch >= 0) { w.latch = -1; render(w); } }); }); hub.toggle(); break;
