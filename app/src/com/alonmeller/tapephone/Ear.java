@@ -32,9 +32,9 @@ final class Ear {
     private boolean loud() { return players() || am.isMusicActive(); } private final Runnable look = this::check;
     private final Runnable sure = this::over; private void over() { doubt = false; if (sound && !loud()) { sound = false; changed.run(); } }
     /** A short silence between two songs is not the end of the music. */
-    void check() { boolean p = players(), s = p || am.isMusicActive(); h.removeCallbacks(look); if (s && !p) h.postDelayed(look, 900); /* sound without a known player: nobody will tell when it ends */ if (s) { h.removeCallbacks(sure); doubt = false; if (!sound) { sound = true; since = SystemClock.elapsedRealtime(); changed.run(); } } else if (sound && !doubt) { doubt = true; h.postDelayed(sure, 800); } }
-    /** Our own pause key was pressed: no need to wait for the silence. */
-    void hush() { h.removeCallbacks(sure); doubt = false; sound = false; h.postDelayed(this::check, 900); }
+    void check() { boolean p = players(), m = !p && am.isMusicActive(), s = p || (m && SystemClock.elapsedRealtime() >= still); h.removeCallbacks(look); if (m) h.postDelayed(look, 900); /* sound without a known player: nobody will tell when it ends */ if (s) { h.removeCallbacks(sure); doubt = false; if (!sound) { sound = true; since = SystemClock.elapsedRealtime(); changed.run(); } } else if (sound && !doubt) { doubt = true; h.postDelayed(sure, 800); } }
+    /** Our own pause key was pressed: no need to wait for the silence, and what still rings out for a moment does not count. */
+    void hush() { h.removeCallbacks(sure); doubt = false; sound = false; still = SystemClock.elapsedRealtime() + 2500; h.removeCallbacks(look); h.postDelayed(look, 900); } private long still;
     void key(int k) { long n = SystemClock.uptimeMillis(); am.dispatchMediaKeyEvent(new KeyEvent(n, n, KeyEvent.ACTION_DOWN, k, 0)); am.dispatchMediaKeyEvent(new KeyEvent(n, n, KeyEvent.ACTION_UP, k, 0)); }
 
     private static String s(Intent i, String k) { String v = i.getStringExtra(k); return v == null ? "" : v.trim(); } private static long n(Intent i, String k) { Object v = i.getExtras() == null ? null : i.getExtras().get(k); return v instanceof Number ? ((Number) v).longValue() : 0; }
