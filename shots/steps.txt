@@ -1,0 +1,139 @@
+16 Physical size: 1440x3120 Physical density: 560 he-IL
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 679 ms
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 689 ms
+apps ['com.google.android.apps.youtube.music', 'com.android.musicfx', 'com.google.android.youtube']
+PASS setup card is shown before access
+PASS add button exists
+pin button [39, 2840, 534, 3008]
+widget parts {'הקודם': [157, 1134, 431, 1312], 'ניגון': [441, 1134, 715, 1312], 'השהיה': [724, 1134, 998, 1312], 'הבא': [1008, 1134, 1282, 1312], 'התא הנסתר': [334, 1015, 1105, 1094], 'מסך מלא': [1188, 994, 1310, 1116], 'שולחן העיצוב': [146, 1016, 312, 1094]}
+PASS widget is on the home screen with all its keys
+PASS next key reaches the player
+PASS pause key reaches the player
+PASS play key reaches the player
+PASS touching the bar seeks
+FAIL touching a song on the card plays it
+FAIL the card closes with its own button
+PASS full screen opens on the Walkman
+PASS Walkman key next reaches the player
+PASS Walkman key prev reaches the player
+PASS Walkman key pause reaches the player
+PASS Walkman key play reaches the player
+volume 5 11 6
+PASS the slider changes the volume
+PASS back closes the card first
+PASS swiping changes the place to desk
+PASS swiping changes the place to beach
+PASS swiping changes the place to street
+PASS swiping changes the place to black
+PASS swiping changes the place to home
+PASS a drag that starts on the tape changes the place too
+reverse 8099
+PASS letters are there
+PASS a letter jumps through the bin
+PASS כוורת is in the bin
+albums ['פוגי בפיתה, 1974', 'סיפורי פוגי, 1973', 'צפוף באוזן, 1975']
+PASS her three albums stand on the shelf
+01-01 12:15:38.539  5582  5582 I FakePlayer: asked for: פוגי בפיתה כוורת / פוגי בפיתה / vnd.android.cursor.item/album
+PASS the album is asked for by name
+PASS the Walkman is open with the album
+PASS eject goes back to the shelf
+PASS eject stops the music
+FAIL אריק איינשטיין is in the bin
+FAIL a longer shelf
+FAIL back leaves the shelf, not the app
+FAIL the other side has the latin names
+FAIL says that there is no network
+reverse 
+FAIL touching tries again
+FAIL the search finds artists here and in the catalogue
+albums []
+FAIL the shelf fills with albums
+PASS the workbench opens from the shop
+PASS tab טייפ opens
+PASS tab קסטה opens
+PASS tab צבע opens
+PASS tab אור opens
+PASS tab מדבקות opens
+PASS tab זכוכית opens
+PASS tab כרטיס opens
+PASS tab עוד opens
+PASS another player can be chosen
+PASS play wakes a closed player
+crash lines []
+our warnings
+E/Tapephone( 5302): shop
+E/Tapephone( 5302): java.io.FileNotFoundException: shop/board.webp
+E/Tapephone( 5302): 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:1010)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:987)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.load(Shop.java:28)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.lambda$load$0(Shop.java:31)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop$0.run(D8$$SyntheticClass:0)
+E/Tapephone( 5302): 	at java.lang.Thread.run(Thread.java:1119)
+E/Tapephone( 5302): shop
+E/Tapephone( 5302): java.io.FileNotFoundException: shop/board.webp
+E/Tapephone( 5302): 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:1010)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:987)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.load(Shop.java:28)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.lambda$load$0(Shop.java:31)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop$0.run(D8$$SyntheticClass:0)
+E/Tapephone( 5302): 	at java.lang.Thread.run(Thread.java:1119)
+E/Tapephone( 5302): shop
+E/Tapephone( 5302): java.io.FileNotFoundException: shop/board.webp
+E/Tapephone( 5302): 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:1010)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:987)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.load(Shop.java:28)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.lambda$load$0(Shop.java:31)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop$0.run(D8$$SyntheticClass:0)
+E/Tapephone( 5302): 	at java.lang.Thread.run(Thread.java:1119)
+E/Tapephone( 5302): shop
+E/Tapephone( 5302): java.io.FileNotFoundException: shop/board.webp
+E/Tapephone( 5302): 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:1010)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:987)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.load(Shop.java:28)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop.lambda$load$0(Shop.java:31)
+E/Tapephone( 5302): 	at com.alonmeller.tapephone.Shop$0.run(D8$$SyntheticClass:0)
+E/Tapephone( 5302): 	at java.lang.Thread.run(Thread.java:1119)
+E/Tapephone( 5302): shop
+E/Tapephone( 5302): java.io.FileNotFoundException: shop/board.webp
+E/Tapephone( 5302): 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+E/Tapephone( 5302): 	at android.content.res.AssetManager.open(AssetManager.java:1010)
+PASS no crash
+Applications Memory Usage (in Kilobytes):
+Uptime: 1018804 Realtime: 1018804
+
+** MEMINFO in pid 5302 [com.alonmeller.tapephone] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   113404   113352        0        0   117112   129232   118802     6259
+  Dalvik Heap     1681     1548        0        0     9352     3709     2782      927
+ Dalvik Other     1096      940        0        0     1992                           
+        Stack     1388     1388        0        0     1396                           
+       Ashmem     5003     2288        0        0    12860                           
+    Other dev       17        0       16        0      272                           
+     .so mmap     4449      332      368        0    49836                           
+    .jar mmap     1732        0        8        0    40980                           
+    .apk mmap      496        0      344        0     2044                           
+    .dex mmap       12        0        0        0      936                           
+    .oat mmap      538        0        0        0    12688                           
+    .art mmap     1265      736        0        0    32068                           
+   Other mmap      126        4        0        0     1532                           
+      Unknown      993      988        0        0     1912                           
+        TOTAL   132200   121576      736        0   284980   132941   121584     7186
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------               
+RESULT FAILED: touching a song on the card plays it; the card closes with its own button; אריק איינשטיין is in the bin; a longer shelf; back leaves the shelf, not the app; the other side has the latin names; says that there is no network; touching tries again; the search finds artists here and in the catalogue; the shelf fills with albums
