@@ -46,6 +46,7 @@ main() {
     case $O in
       *UPDATE_INCOMPATIBLE*) stop "בטלפון יש טייפון שנחתם אחרת. מוחקים אותו מהטלפון ומריצים שוב את אותה שורה.";;
       *USER_RESTRICTED*) stop "הטלפון לא הרשה להתקין. באפשרויות למפתחים מדליקים גם התקנה דרך USB, ומריצים שוב.";;
+      *VERIFICATION_FAILURE*) stop "Google Play Protect עצרה את ההתקנה מהמחשב.";;
       *VERSION_DOWNGRADE*) stop "בטלפון כבר יש גרסה חדשה יותר.";;
       *) stop "ההתקנה לא הצליחה. הסיבה כתובה כאן למעלה.";;
     esac
