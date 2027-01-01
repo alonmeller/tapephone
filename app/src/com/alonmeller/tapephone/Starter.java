@@ -68,7 +68,7 @@ final class Starter implements MediaHub.Listener {
     }
     /** Without access nobody can ask for an exact album; the owner decides whether the app should start by name, or wait for a touch on the exact one. */
     static boolean auto(Context c) { return Store.get(c).p.getBoolean("auto", true); }
-    private Intent go(Intent... ways) { for (Intent i : ways) { if (i != null) try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return i; } catch (ActivityNotFoundException | SecurityException ignored) { } } return null; }
+    private Intent go(Intent... ways) { for (Intent i : ways) { if (i != null) try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).setIdentifier("tape" + System.nanoTime())); return i; } catch (ActivityNotFoundException | SecurityException ignored) { } } return null; }
     /** Asked to start the album by name, the app stayed silent: show the album itself instead. */
     private void instead() { if (over || state != OPEN || done(hub.track())) return; learn("named", false); named = false; insteadAt = SystemClock.elapsedRealtime(); go(page(), app()); tell(); }
     private void tell() { android.widget.Toast.makeText(c, c.getString(R.string.touch_album, Apps.label(c, pkg)), android.widget.Toast.LENGTH_LONG).show(); }
