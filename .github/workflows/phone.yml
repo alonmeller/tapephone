@@ -4,6 +4,7 @@ jobs:
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v4
       - name: Allow hardware acceleration
@@ -15,14 +16,14 @@ jobs:
           export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-34" "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
-          echo no | avdmanager create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_7
+          mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_7
       - name: Build
         run: |
           mkdir -p build && python3 tools/build.py app tapephone.apk && python3 tools/build.py test/fake fake.apk
       - name: Start the phone
         run: |
-          echo "hw.ramSize=4096" >> ~/.android/avd/phone.avd/config.ini
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores 4 > emulator.log 2>&1 &
+          ls $ANDROID_AVD_HOME
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 4096 > emulator.log 2>&1 &
           export PATH=$PATH:$ANDROID_HOME/platform-tools
           adb wait-for-device && timeout 400 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
           adb root && sleep 3 && adb wait-for-device
