@@ -31,7 +31,7 @@ import java.util.concurrent.Executors;
 /** Just the player, the tape and the music: on a desk, a beach, a street, plain black, or floating over the home screen. */
 public final class FullActivity extends Activity {
     static final int DESK = 0, BEACH = 1, STREET = 2, BLACK = 3, HOME = 4, COUNT = 5; private static final int[] LIGHT = {1, 0, 4, -1, -1};
-    private Stage stage; private boolean blur;
+    private Stage stage; private boolean blur; private int behind = -1;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); Window w = getWindow(); w.setDecorFitsSystemWindows(false); WindowManager.LayoutParams a = w.getAttributes(); a.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; w.setAttributes(a); stage = new Stage(this); setContentView(stage); bars();
@@ -43,7 +43,7 @@ public final class FullActivity extends Activity {
     @Override protected void onStart() { super.onStart(); stage.deck.start(); awake(); } @Override protected void onStop() { super.onStop(); stage.deck.stop(); }
     private void awake() { if (Store.get(this).awake()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
     /** Shows the home screen, softened, behind the player. Phones that cannot do this get the album cover instead. */
-    private void behind(boolean on) { Window w = getWindow(); blur = on && getWindowManager().isCrossWindowBlurEnabled(); WindowManager.LayoutParams a = w.getAttributes(); if (blur) { w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); a.setBlurBehindRadius((int) (34 * getResources().getDisplayMetrics().density)); } else { w.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); a.setBlurBehindRadius(0); } w.setAttributes(a); }
+    private void behind(boolean on) { if (behind == (on ? 1 : 0)) return; behind = on ? 1 : 0; Window w = getWindow(); blur = on && getWindowManager().isCrossWindowBlurEnabled(); WindowManager.LayoutParams a = w.getAttributes(); if (blur) { w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); a.setBlurBehindRadius((int) (34 * getResources().getDisplayMetrics().density)); } else { w.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); a.setBlurBehindRadius(0); } w.setAttributes(a); }
 
     private final class Stage extends View implements LiveDeck.Host {
         final LiveDeck deck; private final Bitmap[] pic = new Bitmap[COUNT]; private final boolean[] asked = new boolean[COUNT]; private final ExecutorService io = Executors.newSingleThreadExecutor(); private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG); private final Matrix m = new Matrix(); private final float d; private int scene; private float drag, ox, oy, sx, sy; private boolean swiping, settling; private long setFrom; private float setStart, setEnd; private int setTo; private VelocityTracker vt; private Bitmap shade; private int shadeFor = -1; private float shadeX, shadeY, shadeK = 1; private long hintAt; private Bitmap coverSoft, coverOf;

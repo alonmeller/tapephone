@@ -5,6 +5,7 @@ on:
 jobs:
   phone:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { api: [35, 36] } }
     timeout-minutes: 45
     permissions: { contents: write }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
@@ -18,8 +19,8 @@ jobs:
         run: |
           export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
-          mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_7
+          sdkmanager "platforms;android-34" "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+          mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n phone -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_7
       - name: Build
         run: |
           mkdir -p build && python3 tools/build.py app tapephone.apk && python3 tools/build.py test/fake fake.apk
@@ -46,6 +47,6 @@ jobs:
               try: Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=87); os.remove(f)
               except Exception as e: print(f, e)
           P
-          tail -c 20000 emulator.log > shots/emulator.txt; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b phone-shots && git add -A
+          tail -c 20000 emulator.log > shots/emulator.txt; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b phone-shots-${{ matrix.api }} && git add -A
           git -c user.name=phone -c user.email=phone@users.noreply.github.com commit -q -m "צילומים מהטלפון הווירטואלי"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phone-shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phone-shots-${{ matrix.api }}
