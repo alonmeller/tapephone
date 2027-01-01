@@ -1,9 +1,12 @@
 name: Phone test
-on: [push, workflow_dispatch]
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
 jobs:
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions: { contents: write }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +35,17 @@ jobs:
           adb shell input keyevent 82; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
       - name: Try the app
         run: export PATH=$PATH:$ANDROID_HOME/platform-tools; python3 tools/phone_test.py
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures
         if: always()
-        with: { name: shots, path: "shots/\nemulator.log" }
+        run: |
+          pip install --quiet --break-system-packages pillow || true
+          python3 - <<'P'
+          import glob, os
+          from PIL import Image
+          for f in glob.glob("shots/*.png"):
+              try: Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=87); os.remove(f)
+              except Exception as e: print(f, e)
+          P
+          tail -c 20000 emulator.log > shots/emulator.txt; mkdir -p /tmp/s && cp -r shots /tmp/s/ && cd /tmp/s && git init -q -b phone-shots && git add -A
+          git -c user.name=phone -c user.email=phone@users.noreply.github.com commit -q -m "צילומים מהטלפון הווירטואלי"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phone-shots
