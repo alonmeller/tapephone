@@ -69,8 +69,9 @@ jobs:
         if: always() && matrix.edition == 'full'
         run: |
           export PATH=$PATH:$ANDROID_HOME/platform-tools; P=com.alonmeller.tapephone; mkdir -p shots; adb uninstall $P; adb shell am force-stop com.example.fakemusic
-          cat install.sh | TAPE_APK=$PWD/tapephone.apk bash | tee shots/installer.txt; sleep 6
-          adb shell settings get secure enabled_notification_listeners | tee -a shots/installer.txt | grep -q $P/ && adb shell appops get $P SYSTEM_ALERT_WINDOW | tee -a shots/installer.txt | grep -q allow && adb shell dumpsys activity activities | grep -m1 -i resumedActivity | tee -a shots/installer.txt | grep -q $P && echo "installer: all set" | tee -a shots/installer.txt
+          A=$PWD/tapephone.apk; [ -f dist/Tapephone-full.apk ] && A=$PWD/dist/Tapephone-full.apk # the very file that people install; it asks nobody anything until an artist is opened
+          adb logcat -c; cat install.sh | TAPE_APK=$A bash | tee shots/installer.txt; sleep 8; adb exec-out screencap -p > shots/99_installed.png
+          adb shell settings get secure enabled_notification_listeners | tee -a shots/installer.txt | grep -q $P/ && adb shell appops get $P SYSTEM_ALERT_WINDOW | tee -a shots/installer.txt | grep -q allow && adb shell dumpsys activity activities | grep -m1 -i resumedActivity | tee -a shots/installer.txt | grep -q $P && ! adb logcat -d | grep "FATAL EXCEPTION" && echo "installer: all set" | tee -a shots/installer.txt
       - name: Keep the pictures
         if: always()
         run: |

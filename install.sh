@@ -7,7 +7,7 @@
 main() {
   set -u
   PK=com.alonmeller.tapephone; RAW=${TAPE_RAW:-https://raw.githubusercontent.com/alonmeller/tapephone/main}
-  SUM=fb2c6c527a6b1bbed88dc9cae8729ad0457c69efa594379fffea79ecd5734d2a
+  SUM=48e73ea165ddc19bbfeb52fd323b067ea1c72beb2707265fff4bdca07c36d026
   T=$(mktemp -d); MINE=; done_() { [ -n "$MINE" ] && "$MINE" kill-server > /dev/null 2>&1 < /dev/null; rm -rf "$T"; }; trap done_ EXIT
   say() { printf '\n  %s\n' "$*"; }; stop() { say "$@"; exit 1; }
   sum() { if command -v shasum > /dev/null; then shasum -a 256 "$1"; else sha256sum "$1"; fi | cut -d' ' -f1; }
