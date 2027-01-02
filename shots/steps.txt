@@ -1,0 +1,107 @@
+15 Physical size: 1080x2340 Physical density: 450 he-IL
+['Install command complete in 78 ms']
+['Success']
+apps ['com.google.android.apps.youtube.music', 'com.android.musicfx', 'com.example.fakemusic', 'com.google.android.youtube']
+reverse 8099
+over SYSTEM_ALERT_WINDOW: allow
+albums ['פוגי בפיתה, 1974', 'סיפורי פוגי, 1973', 'צפוף באוזן, 1975']
+PASS the music app is offered on the shelf
+   film of 158 frames, never pink
+-- hidden: ok
+   app : service awake | connect com.example.fakemusic trusted=true | screen opened | opened by name: סיפורי פוגי | connect com.example.fakemusic trusted=true | asked by id: 100100 | gives 11 songs | now 10010000 | sounds
+   we  : כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, over | 0.9 line to com.example.fakemusic | 2.9 opened behind, by name | 5.5 plays
+PASS a deaf app is opened and plays the album
+PASS nobody saw it
+PASS the Walkman is in front again
+PASS the cover is gone
+PASS its keys still work
+   film of 289 frames, never pink
+-- silent: ok
+   app : screen opened | opened by name: פוגי בפיתה
+   we  : כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, over | 3.1 opened behind, by name | 15.2 gave up
+PASS a note says that it did not start
+PASS still nobody saw the app
+PASS the app can be opened from the note
+PASS it opens on the album
+PASS after a touch there the Walkman comes back
+PASS home is home
+PASS and nothing jumps in front later
+PASS eject leads to the shelf even then
+   app : screen opened | opened by name: סיפורי פוגי | connect com.example.fakemusic trusted=true | asked by id: 100100 | gives 11 songs | now 10010000
+PASS and the music does not go on without a cassette
+   film of 104 frames, never pink
+-- not_allowed: ok
+   app : service awake | connect com.example.fakemusic trusted=true
+   we  : כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light | 1.2 line to com.example.fakemusic
+PASS the permission is asked for before anything opens
+PASS nothing opened
+PASS this once it may be seen
+PASS and the Walkman comes back
+PASS the notes can be copied
+crash lines []
+our warnings
+I/Tapephone( 6242): diary: כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, over
+I/Tapephone( 6242): diary: 0.9 line to com.example.fakemusic
+D/CoreBackPreview( 3221): Window{cf2dd34 u0 Tapephone}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4e790ff, mPriority=0, mIsAnimationCallback=false}
+I/Tapephone( 6242): diary: 2.9 opened behind, by name
+I/Tapephone( 6242): diary: 5.5 plays
+D/CoreBackPreview( 3221): Window{cf2dd34 u0 Tapephone}: Setting back callback null
+W/InputManager-JNI( 3221): Input channel object 'cf2dd34 Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone( 6242): diary: 27.0 line to com.example.fakemusic
+I/Tapephone( 6242): diary: כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, over
+D/CoreBackPreview( 3221): Window{9aa4337 u0 Tapephone}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dd62e09, mPriority=0, mIsAnimationCallback=false}
+I/Tapephone( 6242): diary: 3.1 opened behind, by name
+I/Tapephone( 6242): diary: 15.2 gave up
+D/CoreBackPreview( 3221): Window{9aa4337 u0 Tapephone}: Setting back callback null
+W/InputManager-JNI( 3221): Input channel object '9aa4337 Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone( 6242): diary: כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, over, in view
+I/Tapephone( 6242): diary: 0.2 opened in view
+I/Tapephone( 6242): diary: 3.9 plays
+I/Tapephone( 6242): diary: 12.4 line to com.example.fakemusic
+I/Tapephone( 6242): diary: כוורת / צפוף באוזן (100102) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, over
+D/CoreBackPreview( 3221): Window{c81be35 u0 Tapephone}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8812117, mPriority=0, mIsAnimationCallback=false}
+I/Tapephone( 6242): diary: 2.6 opened behind, by name
+I/Tapephone( 6242): diary: 8.5 the owner went away
+D/CoreBackPreview( 3221): Window{c81be35 u0 Tapephone}: Setting back callback null
+W/InputManager-JNI( 3221): Input channel object 'c81be35 Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone( 6242): diary: 12.5 plays
+I/Tapephone( 6242): diary: 18.2 line to com.example.fakemusic
+I/Tapephone( 6242): diary: כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, over
+D/CoreBackPreview( 3221): Window{3bc8862 u0 Tapephone}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@11111dc, mPriority=0, mIsAnimationCallback=false}
+I/Tapephone( 6242): diary: 2.2 opened behind, by name
+D/CoreBackPreview( 3221): Window{3bc8862 u0 Tapephone}: Setting back callback null
+W/InputManager-JNI( 3221): Input channel object '3bc8862 Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone( 6242): diary: כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light
+I/Tapephone( 6242): diary: 1.2 line to com.example.fakemusic
+I/Tapephone( 6242): diary: כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 35 Google sdk_gphone64_x86_64, light, in view
+I/Tapephone( 6242): diary: 0.2 opened in view, by name
+I/Tapephone( 6242): diary: 2.2 plays
+PASS no crash
+vibrations 43 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:33:08.243 |   effect |             finished | duration:   106ms | start: 00:33:08.244 | end: 00:33:08.349 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:33:35.550 |   effect |             finished | duration:   104ms | start: 00:33:35.551 | end: 00:33:35.655 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:33:46.336 |   effect | cancelled_superseded | duration:     4ms | start: 00:33:46.337 | end: 00:33:46.340 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:33:46.340 |   effect |             finished | duration:   103ms | start: 00:33:46.341 | end: 00:33:46.444 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo
+Applications Memory Usage (in Kilobytes):
+Uptime: 335888 Realtime: 335888
+
+** MEMINFO in pid 6242 [com.alonmeller.tapephone] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   107790   107736        0        0   111760   122644   114991     3119
+  Dalvik Heap     6764     6640        0        0    14280     6776     3388     3388
+ Dalvik Other     1385     1096        0        0     2312                           
+        Stack     1388     1388        0        0     1400                           
+       Ashmem      269      232        0        0      852                           
+    Other dev       25        0       24        0      280                           
+     .so mmap     3460      188      192        0    44668                           
+    .jar mmap     1602        0        4        0    40476                           
+    .apk mmap      424        0      268        0     2096                           
+    .dex mmap       11        0        0        0      860                           
+    .oat mmap      553        0        0        0    13028                           
+    .art mmap     1184      696        0        0    29540                           
+   Other mmap      167        4        0        0     1468                           
+      Unknown     1223     1220        0        0     2080                           
+        TOTAL   126245   119200      488        0   265100   129420   118379     6507
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                 
+RESULT all passed
