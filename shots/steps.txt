@@ -1,0 +1,127 @@
+14 Physical size: 1080x2340 Physical density: 450 he-IL
+['Install command complete in 177 ms']
+['Install command complete in 206 ms']
+apps ['com.google.android.apps.youtube.music', 'com.android.musicfx', 'com.google.android.youtube']
+PASS setup card is shown before access
+PASS then the permission to stay on top
+PASS add button exists
+pin button [45, 2114, 443, 2249]
+widget parts {'הקודם': [102, 840, 266, 1008], 'ניגון': [272, 840, 436, 1008], 'השהיה': [441, 840, 605, 1008], 'הבא': [611, 840, 775, 1008], 'התא הנסתר': [206, 626, 671, 676], 'מסך מלא': [716, 611, 796, 691], 'שולחן העיצוב': [95, 628, 200, 675]}
+PASS widget is on the home screen with all its keys
+PASS next key reaches the player
+PASS pause key reaches the player
+PASS play key reaches the player
+PASS touching the bar seeks
+PASS touching a song on the card plays it
+PASS the card closes with its own button
+PASS full screen opens on the Walkman
+PASS Walkman key next reaches the player
+PASS Walkman key prev reaches the player
+PASS Walkman key pause reaches the player
+PASS Walkman key play reaches the player
+volume 5 12 5
+PASS the slider changes the volume
+PASS back closes the card first
+PASS swiping changes the place to desk
+PASS swiping changes the place to beach
+PASS swiping changes the place to street
+PASS swiping changes the place to black
+PASS swiping changes the place to home
+PASS a drag that starts on the tape changes the place too
+reverse 8099
+PASS letters are there
+PASS a letter jumps through the bin
+PASS כוורת is in the bin
+albums ['פוגי בפיתה, 1974', 'סיפורי פוגי, 1973', 'צפוף באוזן, 1975']
+PASS her three albums stand on the shelf
+01-02 00:37:54.762  8486  8486 I FakePlayer: asked for: פוגי בפיתה כוורת / פוגי בפיתה / vnd.android.cursor.item/album
+PASS the album is asked for by name
+PASS the Walkman is open with the album
+PASS eject goes back to the shelf
+PASS eject stops the music
+PASS אריק איינשטיין is in the bin
+PASS a longer shelf
+PASS back leaves the shelf, not the app
+PASS the other side has the latin names
+PASS says that there is no network
+reverse 
+PASS touching tries again
+PASS the search finds artists here and in the catalogue
+albums ['Queen II, 1974', 'Queen, 1973', 'A Night at the Opera, 1975', 'Sheer Heart Attack, 1974', 'News of the World, 1977', 'A Day at the Races, 1976', 'The Game, 1980', 'Jazz, 1978']
+PASS the shelf fills with albums
+PASS one sleeve per album, no singles
+PASS a deaf music app is opened on the album
+PASS the Walkman is in front when the music starts
+01-02 00:41:09.370 11232 11232 I FakePlayer: asked for: Greatest Hits Queen / Greatest Hits / vnd.android.cursor.item/album (ignored) 01-02 00:41:13.942 11232 11232 I FakePlayer: opened by name: Greatest Hits / Queen 01-02 00:41:16.378 11232 11232 I FakePlayer: asked for: Greatest Hits Queen / Greatest Hits / vnd.android.cursor.item/album (ignored)
+PASS a note asks before the music app is shown
+PASS the Walkman waits in a small window
+INFO the Walkman comes back by itself after a long search
+vibrations tus: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:41:43.215, startTime: 01-02 00:41:43.218, endTime: 01-02 00:41:43.463, durationMs: 248, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:41:43.811, startTime: 01-02 00:41:43.812, endTime: 01-02 00:41:43.957, durationMs: 147, status: cancelled_superseded, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=P | createTime: 01-02 00:41:43.954, startTime: 01-02 00:41:43.957, endTime: 01-02 00:41:44.060, durationMs: 106, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:41:50.516, startTime: 01-02 00:41:50.517, endTime: 01-02 00:41:50.618, durationMs: 101, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI
+PASS the workbench opens from the shop
+PASS tab טייפ opens
+PASS tab קסטה opens
+PASS tab צבע opens
+PASS tab אור opens
+PASS tab מדבקות opens
+PASS tab זכוכית opens
+PASS tab כרטיס opens
+PASS tab עוד opens
+PASS another player can be chosen
+PASS play wakes a closed player
+crash lines []
+our warnings
+I/Tapephone( 8281): diary: כוורת / פוגי בפיתה (100101) com.example.fakeplayer 1, Android 34 Google sdk_gphone64_x86_64, full, over
+I/Tapephone( 8281): diary: 0.0 session
+I/Tapephone( 8281): diary: 0.0 ask: search
+I/Tapephone( 8281): diary: 1.2 plays: השיר הראשון / פוגי בפיתה
+I/Tapephone( 8281): diary: 84.1 line to com.example.fakeplayer
+I/Tapephone( 8281): diary: Queen / Greatest Hits (100314) com.example.fakeplayer 1, Android 34 Google sdk_gphone64_x86_64, full, over
+I/Tapephone( 8281): diary: 0.0 session
+I/Tapephone( 8281): diary: 0.0 ask: search
+I/Tapephone( 8281): diary: 0.2 line to com.example.fakeplayer
+I/Tapephone( 8281): diary: 3.7 search: nothing
+D/CoreBackPreview( 3571): Window{54abf9c u0 Tapephone}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@48eb507, mPriority=0, mIsAnimationCallback=false}
+I/Tapephone( 8281): diary: 4.3 opened behind, by name
+I/Tapephone( 8281): diary: 6.3 session
+I/Tapephone( 8281): diary: 6.3 ask: search
+I/Tapephone( 8281): diary: 7.7 plays: השיר הראשון / Greatest Hits
+D/CoreBackPreview( 3571): Window{54abf9c u0 Tapephone}: Setting back callback null
+W/InputManager-JNI( 3571): Input channel object '54abf9c Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone( 8281): diary: Queen / The Works (100309) com.example.fakeplayer 1, Android 34 Google sdk_gphone64_x86_64, full
+I/Tapephone( 8281): diary: 0.0 session
+I/Tapephone( 8281): diary: 0.0 ask: search
+I/Tapephone( 8281): diary: 3.8 search: nothing
+I/Tapephone( 8281): diary: Queen / The Works (100309) com.example.fakeplayer 1, Android 34 Google sdk_gphone64_x86_64, full, in view
+I/Tapephone( 8281): diary: 0.2 opened in view, by name
+I/Tapephone( 8281): diary: 15.8 plays: השיר הראשון / The Works
+I/Tapephone( 8281): diary: 24.0 line to com.example.fakeplayer
+I/Tapephone( 8281): diary: 207.1 line to com.example.fakeplayer
+PASS no crash
+vibrations tus: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:44:23.146, startTime: 01-02 00:44:23.147, endTime: 01-02 00:44:23.247, durationMs: 101, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:44:53.967, startTime: 01-02 00:44:53.968, endTime: 01-02 00:44:54.082, durationMs: 114, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:45:04.377, startTime: 01-02 00:45:04.387, endTime: 01-02 00:45:04.508, durationMs: 132, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:45:17.316, startTime: 01-02 00:45:17.317, endTime: 01-02 00:45:17.489, durationMs: 172, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI
+Applications Memory Usage (in Kilobytes):
+Uptime: 1035849 Realtime: 1035849
+
+** MEMINFO in pid 8281 [com.alonmeller.tapephone] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    83670    83588        0        0    86888    95292    84106     7272
+  Dalvik Heap     1837     1612        0        0     9928     5926     2963     2963
+ Dalvik Other     1152      908        0        0     2044                           
+        Stack     1652     1652        0        0     1656                           
+       Ashmem     4410     2756        0        0     8820                           
+    Other dev       25        0       24        0      280                           
+     .so mmap     3571      320      192        0    47368                           
+    .jar mmap     1835        0       16        0    33788                           
+    .apk mmap      689        0      536        0     2412                           
+    .dex mmap       17        0        0        0      804                           
+    .oat mmap      697        0        0        0    14940                           
+    .art mmap     1313      572        0        0    27080                           
+   Other mmap       40        8        0        0     1212                           
+      Unknown     1193     1188        0        0     1776                           
+        TOTAL   102101    92604      768        0   238996   101218    87069    10235
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------               
+RESULT all passed
