@@ -1,0 +1,8 @@
+/search?media=music&entity=musicArtist&attribute=artistTerm&term=%D7%9B%D7%95%D7%95%D7%A8%D7%AA&country=IL&limit=12
+/lookup?id=1001&entity=album&limit=200&country=IL
+/image/thumb/Music/100102.jpg/600x600bb.jpg
+/image/thumb/Music/100101.jpg/600x600bb.jpg
+/image/thumb/Music/100100.jpg/600x600bb.jpg
+/lookup?id=100100&entity=song&limit=200&country=IL
+/lookup?id=100101&entity=song&limit=200&country=IL
+/lookup?id=100102&entity=song&limit=200&country=IL
