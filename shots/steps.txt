@@ -1,0 +1,158 @@
+16 Physical size: 1440x3120 Physical density: 560 he-IL
+['Install command complete in 344 ms']
+['Success']
+apps ['com.google.android.apps.youtube.music', 'com.android.musicfx', 'com.example.fakemusic', 'com.google.android.youtube']
+reverse 8099
+
+prefs SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/product/etc/selinux/product_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+		/odm/etc/selinux/odm_file_contexts
+<map><boolean name="tie" value="false" /></map>
+dump retry ERROR: null root node returned by UiTestAutomationBridge.
+   film of 226 frames, never pink
+-- no_line: ok
+   app : connect com.alonmeller.tapephone trusted=false
+   we  : כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full | 0.0 no line | 0.0 session | 0.0 ask: album | 3.0 album: nothing | 3.0 ask: song | 3.0 song 1 by id 10010000 | 6.1 song: nothing | 6.1 ask: search | 9.9 search: nothing
+INFO without the line: ['connect com.alonmeller.tapephone trusted=false']
+PASS without the line the player does not trust us
+PASS and nothing is opened without asking
+tie true
+over SYSTEM_ALERT_WINDOW: allow
+albums ['פוגי בפיתה, 1974', 'סיפורי פוגי, 1973', 'צפוף באוזן, 1975']
+PASS the music app is offered on the shelf
+   film of 84 frames, never pink
+-- asleep: ok
+   app : connect com.alonmeller.tapephone trusted=true | asked by id: 100100 | gives 11 songs | now 10010000 | sounds
+   we  : כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over | 0.0 session | 0.0 ask: album | 1.0 plays: השיר הראשון / סיפורי פוגי
+PASS a closed app plays the album, asked by its number
+PASS the music app was never opened
+PASS the music app trusts us
+PASS the Walkman is in front
+PASS next
+PASS pause
+PASS play
+   film of 90 frames, never pink
+-- awake: ok
+   app : asked by id: 100101 | gives 10 songs | now 10010100 | sounds
+   we  : כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over | 0.0 session | 0.0 ask: album | 0.7 plays: השיר הראשון / פוגי בפיתה
+PASS another album follows
+PASS again without a screen
+PASS the album number was enough
+   film of 98 frames, never pink
+-- songs: ok
+   app : asked by id: 100102 | gives 0 songs | asked by id: 10010200 | gives 4 songs | now 10010200 | sounds
+   we  : כוורת / צפוף באוזן (100102) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over | 0.0 session | 0.0 ask: album | 3.1 album: nothing | 3.1 ask: song | 3.1 song 1 by id 10010200 | 3.8 plays: השיר הראשון / צפוף באוזן
+PASS the first song is asked for
+   then: ['now 10010202', 'now 10010202', 'now 10010203', 'now 10010204']
+PASS the songs follow in their order
+   next: ['asked by id: 10010205', 'gives 4 songs', 'now 10010205', 'silent', 'sounds']
+PASS next goes to the following song
+   prev: ['asked by id: 10010204', 'gives 4 songs', 'now 10010204', 'silent', 'sounds']
+PASS and back to the one before
+PASS without a screen
+   film of 194 frames, never pink
+-- hidden: ok
+   app : connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | screen opened | opened by name: סיפורי פוגי | connect com.example.fakemusic trusted=true | asked by id: 100100 | gives 11 songs | now 10010000 | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | sounds
+   we  : כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over | 0.0 session | 0.0 ask: album | 3.1 album: nothing | 3.1 ask: song | 3.2 song 1 by id 10010000 | 6.1 song: nothing | 6.8 opened behind, by name | 9.1 session | 9.1 ask: album | 9.5 plays: השיר הראשון / סיפורי פוגי
+PASS a deaf app is opened and plays the album
+PASS nobody saw it
+PASS the Walkman is in front again
+PASS the cover is gone
+PASS its keys still work
+   film of 347 frames, never pink
+-- silent: ok
+   app : connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | screen opened | opened by name: פוגי בפיתה | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true
+   we  : כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over | 0.0 session | 0.0 ask: album | 3.1 album: nothing | 3.1 ask: song | 3.2 song 1 by id 10010100 | 6.3 song: nothing | 7.1 opened behind, by name | 9.2 session | 9.2 ask: album | 12.2 album: nothing | 12.2 ask: search | 16.0 search: nothing | 18.4 gave up
+PASS a note says that it did not start
+PASS still nobody saw the app
+PASS the app can be opened from the note
+PASS it opens on the album
+PASS after a touch there the Walkman comes back
+PASS home is home
+PASS and nothing jumps in front later
+PASS eject leads to the shelf even then
+   app : screen opened | opened by name: סיפורי פוגי | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.example.fakemusic trusted=true | asked by id: 100100 | gives 11 songs | now 10010000 | sounds | silent
+PASS and the music does not go on without a cassette
+   film of 149 frames, never pink
+-- not_allowed: ok
+   app : service awake | connect com.example.fakemusic trusted=true | connect com.alonmeller.tapephone trusted=true | connect com.alonmeller.tapephone trusted=true
+   we  : כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full | 1.7 session after 750 | 1.7 ask: search | 2.0 line to com.example.fakemusic | 5.6 search: nothing
+PASS the permission is asked for before anything opens
+PASS nothing opened
+PASS this once it may be seen
+PASS and the Walkman comes back
+PASS the notes can be copied
+crash lines []
+our warnings
+I/Tapephone( 6079): diary: כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full
+I/Tapephone( 6079): diary: 0.0 no line
+I/Tapephone( 6079): diary: 0.0 session
+I/Tapephone( 6079): diary: 0.0 ask: album
+I/Tapephone( 6079): diary: 3.0 album: nothing
+I/Tapephone( 6079): diary: 3.0 ask: song
+I/Tapephone( 6079): diary: 3.0 song 1 by id 10010000
+I/Tapephone( 6079): diary: 6.1 song: nothing
+I/Tapephone( 6079): diary: 6.1 ask: search
+I/Tapephone( 6079): diary: 9.9 search: nothing
+I/Tapephone( 6994): diary: כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over
+I/Tapephone( 6994): diary: 0.0 session
+I/Tapephone( 6994): diary: 0.0 ask: album
+I/Tapephone( 6994): diary: 1.0 plays: השיר הראשון / סיפורי פוגי
+I/Tapephone( 6994): diary: 37.0 line to com.example.fakemusic
+I/Tapephone( 6994): diary: כוורת / פוגי בפיתה (100101) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over
+I/Tapephone( 6994): diary: 0.0 session
+I/Tapephone( 6994): diary: 0.0 ask: album
+I/Tapephone( 6994): diary: 0.7 plays: השיר הראשון / פוגי בפיתה
+I/Tapephone( 6994): diary: כוורת / צפוף באוזן (100102) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over
+I/Tapephone( 6994): diary: 0.0 session
+I/Tapephone( 6994): diary: 0.0 ask: album
+I/Tapephone( 6994): diary: 3.1 album: nothing
+I/Tapephone( 6994): diary: 3.1 ask: song
+I/Tapephone( 6994): diary: 3.1 song 1 by id 10010200
+I/Tapephone( 6994): diary: 3.8 plays: השיר הראשון / צפוף באוזן
+I/Tapephone( 6994): diary: 12.1 song 2 by id 10010201
+I/Tapephone( 6994): diary: 21.3 song 3 by id 10010202
+I/Tapephone( 6994): diary: 30.3 song 4 by id 10010203
+I/Tapephone( 6994): diary: 39.2 song 5 by id 10010204
+I/Tapephone( 6994): diary: 42.9 song 6 by id 10010205
+I/Tapephone( 6994): diary: 45.5 song 5 by id 10010204
+I/Tapephone( 6994): diary: 54.8 song 6 by id 10010205
+I/Tapephone( 6994): diary: 63.2 line to com.example.fakemusic
+I/Tapephone( 6994): diary: כוורת / סיפורי פוגי (100100) com.example.fakemusic 1, Android 36 Google sdk_gphone64_x86_64, full, over
+I/Tapephone( 6994): diary: 0.0 session
+I/Tapephone( 6994): diary: 0.0 ask: album
+I/Tapephone( 6994): diary: 3.1 album: nothing
+I/Tapephone( 6994): diary: 3.1 ask: song
+I/Tapephone( 6994): diary: 3.2 song 1 by id 10010000
+PASS no crash
+vibrations 39 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:37:32.957 |   effect |             finished | duration:   177ms | start: 00:37:32.959 | end: 00:37:33.135 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:38:04.576 |   effect |             finished | duration:   106ms | start: 00:38:04.577 | end: 00:38:04.682 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:38:25.087 |   effect | cancelled_superseded | duration:   108ms | start: 00:38:25.088 | end: 00:38:25.195 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo | 01-02 00:38:25.194 |   effect |             finished | duration:   108ms | start: 00:38:25.196 | end: 00:38:25.303 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: PHYSICAL_EMULATION | com.alo
+Applications Memory Usage (in Kilobytes):
+Uptime: 626602 Realtime: 626602
+
+** MEMINFO in pid 6994 [com.alonmeller.tapephone] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   133469   133424        0        0   137204   149500   140938     3874
+  Dalvik Heap     3334     3216        0        0    11016     6239     3120     3119
+ Dalvik Other     1086      980        0        0     1940                           
+        Stack     1236     1236        0        0     1244                           
+       Ashmem      268      232        0        0      884                           
+    Other dev       24        0       24        0      280                           
+     .so mmap     5480      328     1640        0    49152                           
+    .jar mmap     1683        0        4        0    41676                           
+    .apk mmap      432        0      276        0     1964                           
+    .dex mmap        9        0        0        0      856                           
+    .oat mmap      580        0       68        0    12596                           
+    .art mmap     1218      744        0        0    32064                           
+   Other mmap      142        4       52        0     1596                           
+      Unknown     1312     1308        0        0     2228                           
+        TOTAL   150273   141472     2064        0   294700   155739   144058     6993
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                 
+RESULT all passed

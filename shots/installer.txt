@@ -1,0 +1,14 @@
+
+  שלב 1 מתוך 3: מביא את הכלי של גוגל ואת הווקמן
+
+  שלב 2 מתוך 3: מחפש את הטלפון
+
+  נמצא: sdk_gphone64_x86_64
+
+  שלב 3 מתוך 3: מתקין
+
+  מוכן. הווקמן פתוח עכשיו בטלפון, ואפשר לנתק את הכבל.
+com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService:com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener:com.alonmeller.tapephone/com.alonmeller.tapephone.TapeListener
+SYSTEM_ALERT_WINDOW: allow
+    topResumedActivity=ActivityRecord{30972058 u0 com.alonmeller.tapephone/.MainActivity t23}
+installer: all set
