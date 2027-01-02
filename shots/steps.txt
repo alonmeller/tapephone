@@ -1,0 +1,70 @@
+14 Physical size: 1080x2340 Physical density: 420 he-IL
+['Install command complete in 70 ms']
+['Install command complete in 112 ms']
+apps ['com.google.android.apps.youtube.music', 'com.android.musicfx', 'com.google.android.youtube']
+reverse 8099
+PASS Spotify is offered on the shelf
+PASS asks to connect before anything opens
+PASS Spotify was not opened
+PASS the page shows what to copy
+mark F0:AD:18:74:F2:83:D8:A6:E7:E4:CD:9A:3A:6E:DF:33:CB:02:C9:59
+PASS and the mark of the key
+PASS there is a place for the number
+PASS the button is not under the keyboard
+PASS a wrong number is noticed
+PASS the button is not under the keyboard
+state pvhxcgbaHhlq-bpxrbvD5g
+PASS the sign-in page was asked for
+PASS the browser opened it
+PASS an answer with another word is ignored
+PASS the sign-in is kept
+PASS says that it is connected
+   app : call com.spotify.set_shuffle {"shuffle":false} | call com.spotify.set_repeat {"repeat":0} | call com.spotify.play_spotify_uri {"uri":"spotify:album:100100"} | play spotify:album:100100
+   we  : כוורת / סיפורי פוגי (100100) com.example.fakespot 1, Android 34 Google sdk_gphone64_x86_64, light, over | 44.8 tied to Spotify | כוורת / סיפורי פוגי (100100) com.example.fakespot 1, Android 34 Google sdk_gphone64_x86_64, light, over | 0.4 found spotify:album:100100
+PASS exactly this album is asked for
+PASS it sounds
+PASS the Walkman knows that it plays
+PASS and which song
+   we  : כוורת / סיפורי פוגי (100100) com.example.fakespot 1, Android 34 Google sdk_gphone64_x86_64, light, over | 0.4 found spotify:album:100100 | 1.4 plays
+PASS Spotify was never opened
+PASS a second album follows
+   app : call com.spotify.set_shuffle {"shuffle":false} | call com.spotify.set_repeat {"repeat":0} | call com.spotify.play_spotify_uri {"uri":"spotify:album:100101"} | play spotify:album:100101
+crash lines []
+our warnings
+I/Tapephone( 7954): diary: כוורת / סיפורי פוגי (100100) com.example.fakespot 1, Android 34 Google sdk_gphone64_x86_64, light, over
+I/Tapephone( 7954): diary: 44.8 tied to Spotify
+I/Tapephone( 7954): diary: כוורת / סיפורי פוגי (100100) com.example.fakespot 1, Android 34 Google sdk_gphone64_x86_64, light, over
+I/Tapephone( 7954): diary: 0.4 found spotify:album:100100
+I/Tapephone( 7954): diary: 1.4 plays
+I/Tapephone( 7954): diary: כוורת / פוגי בפיתה (100101) com.example.fakespot 1, Android 34 Google sdk_gphone64_x86_64, light, over
+I/Tapephone( 7954): diary: 0.5 found spotify:album:100101
+I/Tapephone( 7954): diary: 1.5 plays
+PASS no crash
+vibrations tus: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:33:33.704, startTime: 01-02 00:33:33.706, endTime: 01-02 00:33:33.806, durationMs: 101, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:33:36.436, startTime: 01-02 00:33:36.437, endTime: 01-02 00:33:36.684, durationMs: 247, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:33:36.912, startTime: 01-02 00:33:36.912, endTime: 01-02 00:33:37.159, durationMs: 247, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI | createTime: 01-02 00:33:37.191, startTime: 01-02 00:33:37.191, endTime: 01-02 00:33:37.294, durationMs: 103, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLI
+Applications Memory Usage (in Kilobytes):
+Uptime: 218948 Realtime: 218948
+
+** MEMINFO in pid 7954 [com.alonmeller.tapephone] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   157824   157788        0        0   161056   164564   156852     3370
+  Dalvik Heap     2314     2200        0        0    10484     6333     3199     3134
+ Dalvik Other     1037      984        0        0     1752                           
+        Stack     1564     1564        0        0     1568                           
+       Ashmem      270      196        0        0     1040                           
+    Other dev       21        0       20        0      276                           
+     .so mmap     3102      316      188        0    47744                           
+    .jar mmap     1385        0        0        0    32804                           
+    .apk mmap      503        0      372        0     2204                           
+    .ttf mmap       68        0       32        0      104                           
+    .dex mmap        7        0        0        0      788                           
+    .oat mmap      482        0        0        0    14624                           
+    .art mmap     1005      624        0        0    27080                           
+   Other mmap       44        8        0        0     1548                           
+      Unknown     1178     1176        0        0     1768                           
+        TOTAL   170804   164856      612        0   304840   170897   160051     6504
+ 
+ App Summary
+                       
+RESULT all passed
