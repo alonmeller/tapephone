@@ -1,0 +1,91 @@
+12 Physical size: 720x1600 Physical density: 280 he-IL
+['Install command complete in 89 ms']
+['Install command complete in 153 ms']
+apps ['com.google.android.youtube', 'com.android.musicfx', 'com.google.android.apps.youtube.music']
+PASS the app cannot ask for notification access
+reverse 8099
+PASS asks for no access
+PASS add button exists
+pin button [42, 1439, 293, 1502]
+widget parts {'הקודם': [74, 582, 213, 664], 'ניגון': [218, 582, 357, 664], 'השהיה': [362, 582, 501, 664], 'הבא': [506, 582, 645, 664], 'התא הנסתר': [164, 525, 556, 565], 'מסך מלא': [598, 514, 660, 576], 'שולחן העיצוב': [68, 525, 156, 565]}
+PASS the widget is on the home screen
+PASS כוורת is in the bin
+albums ['פוגי בפיתה, 1974', 'סיפורי פוגי, 1973', 'צפוף באוזן, 1975']
+PASS the music app can be chosen on the shelf
+PASS three albums stand on the shelf
+PASS the music app is opened on the album
+01-02 00:31:40.583  8923  8923 I FakePlayer: opened by name: פוגי בפיתה / כוורת
+PASS the Walkman comes back when the music starts
+PASS Walkman key next reaches the music app
+PASS Walkman key prev reaches the music app
+PASS Walkman key pause reaches the music app
+PASS Walkman key play reaches the music app
+PASS eject goes back to the shelf
+PASS eject stops the music
+PASS a note says that it did not start
+PASS the Walkman comes back after the second try
+widget parts {'הקודם': [74, 582, 213, 664], 'ניגון': [218, 582, 357, 664], 'השהיה': [362, 582, 501, 664], 'הבא': [506, 582, 645, 664], 'התא הנסתר': [164, 525, 556, 565], 'מסך מלא': [598, 514, 660, 576], 'שולחן העיצוב': [68, 525, 156, 565]}
+PASS pause on the home screen
+PASS play on the home screen
+PASS next on the home screen
+PASS full screen from the widget
+PASS play opens the album again when nothing answers
+PASS and the Walkman comes back
+PASS אריק איינשטיין is in the bin
+PASS a longer shelf
+PASS back leaves the shelf, not the app
+PASS the other side has the latin names
+PASS an artist from the search has a shelf
+PASS the settings open
+auto false
+PASS the small window waits for the owner
+INFO the Walkman comes back by itself after a long search
+crash lines []
+our warnings
+I/Tapephone( 8696): diary: כוורת / פוגי בפיתה (100101) com.example.fakeplayer 1, Android 31 Google sdk_gphone64_x86_64, light, over
+I/Tapephone( 8696): diary: 2.6 opened behind, by name
+I/Tapephone( 8696): diary: 5.9 plays
+W/InputManager-JNI( 3371): Input channel object 'c72efe6 Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone( 8696): diary: כוורת / צפוף באוזן (100102) com.example.fakeplayer 1, Android 31 Google sdk_gphone64_x86_64, light, over
+I/Tapephone( 8696): diary: 2.5 opened behind, by name
+I/Tapephone( 8696): diary: 14.5 gave up
+W/InputManager-JNI( 3371): Input channel object 'c75750a Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone( 8696): diary: כוורת / צפוף באוזן (100102) com.example.fakeplayer 1, Android 31 Google sdk_gphone64_x86_64, light, over, in view
+I/Tapephone( 8696): diary: 0.1 opened in view
+I/Tapephone( 8696): diary: 0.5 plays
+I/Tapephone( 8696): diary: כוורת / צפוף באוזן (100102) com.example.fakeplayer 1, Android 31 Google sdk_gphone64_x86_64, light, over
+I/Tapephone( 8696): diary: 0.4 opened behind, by name
+I/Tapephone( 8696): diary: 2.1 plays
+W/InputManager-JNI( 3371): Input channel object 'b4972a2 Tapephone (client)' was disposed without first being removed with the input manager!
+I/Tapephone(11068): diary: כוורת / סיפורי פוגי (100100) com.example.fakeplayer 1, Android 31 Google sdk_gphone64_x86_64, light, over
+I/Tapephone(11068): diary: 2.5 opened in view
+I/Tapephone(11068): diary: 17.7 plays
+PASS no crash
+vibrations ents=[Primitive{primitive=PRIMITIVE_CLICK, scale=1.0, delay=0}], repeat=-1}}, originalEf | startTime: 01-02 00:36:11.035, endTime: 01-02 00:36:11.136, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLICK, scale=1.0, delay=0}], repeat=-1}}, originalEf | startTime: 01-02 00:36:13.861, endTime: 01-02 00:36:14.109, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLICK, scale=1.0, delay=0}, Primitive{primitive=PRIM | startTime: 01-02 00:36:14.325, endTime: 01-02 00:36:14.574, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLICK, scale=1.0, delay=0}, Primitive{primitive=PRIM | startTime: 01-02 00:36:14.585, endTime: 01-02 00:36:14.686, status: finished, effect: Mono{mEffect=Composed{segments=[Primitive{primitive=PRIMITIVE_CLICK, scale=1.0, delay=0}], repeat=-1}}, originalEf
+Applications Memory Usage (in Kilobytes):
+Uptime: 475373 Realtime: 475373
+
+** MEMINFO in pid 11068 [com.alonmeller.tapephone] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    86201    86128        0        0    88968    97692    82437    10105
+  Dalvik Heap     3478     3212        0        0    11892     3427     2571      856
+ Dalvik Other     1183     1076        0        0     3224                           
+        Stack     1104     1104        0        0     1116                           
+       Ashmem     1291      296        0        0     3508                           
+    Other dev       16        0       16        0      292                           
+     .so mmap     2965      300       52        0    46036                           
+    .jar mmap     1455        0       40        0    25736                           
+    .apk mmap      509        0      300        0     2580                           
+    .dex mmap      685      676        0        0     1116                           
+    .oat mmap      729        0        0        0    14836                           
+    .art mmap     1509      928        0        0    19800                           
+   Other mmap       39        8        0        0     1220                           
+      Unknown      434      424        0        0      960                           
+        TOTAL   101598    94152      408        0   221284   101119    85008    10961
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                
+RESULT all passed
